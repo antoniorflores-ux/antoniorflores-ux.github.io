@@ -185,13 +185,13 @@ const MODULES = [
    ["Si tomas insulina o algunas pastillas y notas sudor, temblor o mareo, ¿qué haces?",["Salgo a caminar","Espero a la siguiente comida","Tomo 15 g de azúcar y vuelvo a medir a los 15 minutos"],2,"Puede ser una bajada de azúcar. Por ejemplo, un vaso pequeño de zumo o 3 sobres de azúcar."]]},
  {t:"Cuidar pies, ojos, riñones y boca", q:"¿Qué revisiones necesito?", goal:"Mirar mis pies cada día y apuntar mis revisiones", goalDaily:true,
   screens:[
-   ["Mira tus pies cada día","Busca heridas, ampollas, zonas rojas o cambios de color. Si no llegas a ver la planta, usa un espejo o pide ayuda a alguien de casa. Si ves una herida, avisa a tu enfermera."],
-   ["Cuida tus pies","Sécalos bien entre los dedos, usa calzado cómodo y no andes descalzo. Tu enfermera te los revisará al menos una vez al año."],
+   ["Mira tus pies cada día","Busca heridas, ampollas, zonas rojas o cambios de color. Si no llegas a ver la planta, usa un espejo o pide ayuda a alguien de casa. Si ves una herida, avisa a tu enfermera (Carolina Saldaña)."],
+   ["Cuida tus pies","Sécalos bien entre los dedos, usa calzado cómodo y no andes descalzo. Tu enfermera (Carolina Saldaña) te los revisará al menos una vez al año."],
    ["Ojos y riñones","Revisión del fondo de ojo al empezar y luego cada 1 o 2 años, según te diga tu equipo. Un análisis de orina y sangre al año para ver los riñones."],
    ["Más revisiones","Tensión en cada visita, colesterol una vez al año, dentista una vez al año y vacunas: gripe cada año y las que te indique tu centro de salud."]],
   key:"Las revisiones detectan problemas cuando aún tienen fácil solución.",
   quiz:[
-   ["¿Cada cuánto conviene mirarte los pies?",["Cada día","Una vez al mes","Solo si me duelen"],0,"Busca heridas, ampollas o zonas rojas. Si ves una herida, avisa a tu enfermera."],
+   ["¿Cada cuánto conviene mirarte los pies?",["Cada día","Una vez al mes","Solo si me duelen"],0,"Busca heridas, ampollas o zonas rojas. Si ves una herida, avisa a tu enfermera (Carolina Saldaña)."],
    ["Si no llegas a ver la planta del pie, ¿qué haces?",["No la miro","Uso un espejo o pido ayuda a alguien de casa","Espero a la revisión anual"],1,"Mirar la planta es importante porque ahí aparecen muchas heridas."],
    ["¿Cada cuánto se hace el análisis para vigilar los riñones?",["Cada 5 años","Una vez al año","Solo si duelen"],1,"Un análisis de orina y sangre al año. El fondo de ojo, cada 1 o 2 años según tu equipo."]]},
  {t:"Mi plan para seguir", q:"¿Cómo mantengo los cambios?", goal:"Escribir mi plan personal con 3 compromisos", goalDaily:false,
@@ -199,7 +199,7 @@ const MODULES = [
    ["Dejar de fumar","Es el cambio que más protege tu corazón. En tu centro de salud te pueden ayudar."],
    ["Dormir y el ánimo","Intenta dormir 7 u 8 horas. Es normal sentirse agobiado al principio; si el malestar dura, pide ayuda a tu equipo."],
    ["Días especiales","Si estás enfermo, de viaje o de celebración, no pasa nada por salirte un día. Si estás enfermo y no puedes comer, consulta con tu centro de salud por tu medicación."],
-   ["Tu plan","Escribe 3 compromisos que quieras mantener y una fecha para revisarlos con tu enfermera. Por ejemplo: «Caminaré 30 minutos, 5 días a la semana» o «Beberé agua en lugar de refrescos». En Mis datos, pestaña Mi plan, tienes más ideas."]],
+   ["Tu plan","Escribe 3 compromisos que quieras mantener y una fecha para revisarlos con tu enfermera (Carolina Saldaña). Por ejemplo: «Caminaré 30 minutos, 5 días a la semana» o «Beberé agua en lugar de refrescos». En Mis datos, pestaña Mi plan, tienes más ideas."]],
   key:"Soy el protagonista de mi tratamiento.",
   quiz:[
    ["Si fumas, ¿qué cambio protege más tu corazón?",["Dejar el café","Dejar de fumar","Dormir menos"],1,"En tu centro de salud te pueden ayudar a dejarlo."],
@@ -350,7 +350,7 @@ const MENU = [
  ["Sábado","Pan integral con queso fresco y tomate, infusión","pasta","dorada"],
  ["Domingo","Café con leche, una pieza de fruta y un puñado de nueces","ensalada","menestra"]
 ];
-const CHECKS = [["pies","Revisión de pies con la enfermera",12],["ojos","Fondo de ojo",12],["rinon","Análisis de riñón (orina y sangre)",12],["dentista","Dentista",12],["gripe","Vacuna de la gripe",12],["colesterol","Análisis de colesterol",12]];
+const CHECKS = [["pies","Revisión de pies con la enfermera (Carolina Saldaña)",12],["ojos","Fondo de ojo",12],["rinon","Análisis de riñón (orina y sangre)",12],["dentista","Dentista",12],["gripe","Vacuna de la gripe",12],["colesterol","Análisis de colesterol",12]];
 
 const PLEDGES = [
  ["Moverme","Caminaré 30 minutos, 5 días a la semana."],
@@ -375,7 +375,7 @@ const GOALS = [
  [["Pesarme y elegir mi meta de peso",0],["Servirme raciones un poco más pequeñas",1],["No picar entre horas",1]],
  [["Saber mi HbA1c objetivo y para qué tomo mi medicación",0],["Tomar mi medicación cada día a la misma hora",1],["Apuntar la fecha de mi próximo análisis",0]],
  [["Mirar mis pies cada día",1],["Apuntar mis revisiones en la app",0],["Pedir cita para el fondo de ojo o el dentista",0]],
- [["Escribir mi plan con 3 compromisos",0],["Dormir 7 u 8 horas",1],["Hablar con mi enfermera sobre cómo me siento",0]]
+ [["Escribir mi plan con 3 compromisos",0],["Dormir 7 u 8 horas",1],["Hablar con mi enfermera (Carolina Saldaña) sobre cómo me siento",0]]
 ];
 
 /* Retos extra opcionales: uno por semana del programa */
@@ -565,7 +565,7 @@ VIEWS.portions=()=>`${backBtn('food','Comer bien')}<h1>Raciones de hidratos</h1>
  <h2>Equivalencias: 1 ración = 10 g de hidratos</h2>
  <div class="card"><div class="list">${EQ.map(([f,g,n])=>`<div class="row between" style="align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:8px"><span>${f}${n?`<br><span class="small sub">${n}</span>`:''}</span><b style="white-space:nowrap">${g}</b></div>`).join('')}</div>
  <p class="small sub">Carne, pescado, huevo, aceite y queso apenas tienen hidratos: no cuentan como raciones, pero sí aportan calorías.</p></div>
- <div class="card warm"><p class="small"><b>Importante:</b> esta información es educativa y general. No sustituye las indicaciones de tu médico, enfermera o dietista. Si te pones insulina, tus raciones las fija tu equipo sanitario.</p></div>`;
+ <div class="card warm"><p class="small"><b>Importante:</b> esta información es educativa y general. No sustituye las indicaciones de tu médico, enfermera (Carolina Saldaña) o dietista. Si te pones insulina, tus raciones las fija tu equipo sanitario.</p></div>`;
 
 
 const gIdx=m=>(S.goalPick&&S.goalPick[m])||0;
@@ -582,7 +582,7 @@ VIEWS.welcome=()=>`
  ${field('w-w','Tu peso de hoy','kg','','','decimal')}
  ${field('w-a','Tu última hemoglobina glicosilada (HbA1c)','%','Viene en tu análisis de sangre. Si no la sabes, déjala en blanco.','','decimal')}
  <div class="field"><label for="w-ad">Fecha de ese análisis</label><input type="date" id="w-ad" value="${ymd()}" max="${ymd()}"></div>
- <div class="card tint">${field('w-t','Tu objetivo de HbA1c: menos de','%','Lo habitual es 7 %. Elige el que te haya dado tu médico o enfermera, o escribe otro.',String(S.target).replace('.',','),'decimal')}${tChips('w-t')}</div>
+ <div class="card tint">${field('w-t','Tu objetivo de HbA1c: menos de','%','Lo habitual es 7 %. Elige el que te haya dado tu médico o enfermera (Carolina Saldaña), o escribe otro.',String(S.target).replace('.',','),'decimal')}${tChips('w-t')}</div>
  <p id="w-err" class="err" role="alert"></p>
  <button class="b-pri wide" data-act="start">Empezar</button>
  ${canSave?'':'<p class="small sub">Este navegador no permite guardar datos: lo que apuntes se perderá al cerrar.</p>'}`;
@@ -686,7 +686,7 @@ VIEWS.data=()=>{
    return `<div class="card"><label for="c-${k}">${t}</label><input type="date" id="c-${k}" value="${d||''}" max="${ymd()}" data-chg="check" data-arg="${k}">
    <span class="${due?'pill':'small sub'}">${!d?'Sin fecha apuntada':due?'Ya toca pedir cita':'Próxima: hacia '+mTxt(next)}</span></div>`}).join('');
  }else{
-  body=`<p class="sub">Tres compromisos que quieres mantener y una fecha para revisarlos con tu enfermera.</p>
+  body=`<p class="sub">Tres compromisos que quieres mantener y una fecha para revisarlos con tu enfermera (Carolina Saldaña).</p>
   ${[0,1,2].map(i=>`<div class="field"><label for="p-${i}">Compromiso ${i+1}</label><textarea id="p-${i}" rows="2">${esc(S.plan[i])}</textarea></div>`).join('')}
   <div class="field"><label for="p-d">Fecha de revisión</label><input type="date" id="p-d" value="${S.planDate||''}"></div>
   <button class="b-pri wide" data-act="savePlan">Guardar mi plan</button>
@@ -765,7 +765,7 @@ VIEWS.food=()=>{
  <h2>Recetas</h2>
  <div class="chips" role="group" aria-label="Tipo de receta">${['Desayunos','Comidas','Cenas'].map(x=>`<button class="chip" aria-pressed="${x===f}" data-act="filter" data-arg="${x}">${x}</button>`).join('')}</div>
  <div class="list">${RECIPES.filter(r=>r.m===f).map(r=>`<button class="item" data-act="recipe" data-arg="${r.id}"><div style="width:84px;height:58px;flex:none;border-radius:10px;overflow:hidden">${ILL.recipe(r.id)}</div><div><b>${r.t}</b><span class="small sub">${r.min} minutos · ${r.r} ${r.r>1?'raciones':'ración'}</span></div></button>`).join('')}</div>
- <p class="small sub">Menús y recetas de ejemplo, basados en la dieta mediterránea. Las cantidades dependen de cada persona: consulta con tu enfermera.</p>`;
+ <p class="small sub">Menús y recetas de ejemplo, basados en la dieta mediterránea. Las cantidades dependen de cada persona: consulta con tu enfermera (Carolina Saldaña).</p>`;
 };
 VIEWS.recipe=()=>{
  const r=RECIPES.find(x=>x.id===V.id);
@@ -789,7 +789,7 @@ VIEWS.settings=()=>`${backBtn('home')}<h1>Ajustes</h1>
  <div class="field"><span style="font-weight:700;font-size:1.05rem">Medallas y retos</span><div class="seg" role="group" aria-label="Medallas y retos"><button aria-pressed="${GM().on}" data-act="setGame" data-arg="1">Mostrar</button><button aria-pressed="${!GM().on}" data-act="setGame" data-arg="0">Ocultar</button></div><span class="small sub">Medallas, reto extra de la semana y celebraciones. El camino y los mini-retos se mantienen.</span></div>
  ${field('s-name','Tu nombre','',  '',S.name,'text')}
  ${field('s-h','Tu altura','cm','',S.height??'','numeric')}
- ${field('s-t','Tu objetivo de HbA1c: menos de','%','El que te haya dado tu médico o enfermera.',String(S.target).replace('.',','),'decimal')}${tChips('s-t')}
+ ${field('s-t','Tu objetivo de HbA1c: menos de','%','El que te haya dado tu médico o enfermera (Carolina Saldaña).',String(S.target).replace('.',','),'decimal')}${tChips('s-t')}
  <p id="s-err" class="err" role="alert"></p>
  <button class="b-pri wide" data-act="saveSet">Guardar cambios</button>
  <div class="card"><b>Tus datos</b><p class="small">Se guardan solo en este navegador. No se envían a nadie. Si borras los datos del navegador o cambias de móvil, se pierden.</p>

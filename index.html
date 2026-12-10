@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi diabetes, paso a paso</title>
+<style>@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}</style>
+<style>
+/* VOICE: tranquilo, cercano, sin culpa; para personas mayores
+   IDEA: la libreta de la consulta de enfermería, una página por idea
+   PICTURE: el plato dividido y las gráficas de peso y HbA1c
+   COLOUR and TYPE: crema, verde azulado profundo, naranja tostado de acento; Atkinson Hyperlegible
+   LAYOUT: una columna de móvil, 4 pestañas fijas abajo */
+:root{color-scheme:light dark;--bg:light-dark(#F7F5F0,#14191C);--card:light-dark(#FFFFFF,#1E2528);--ink:light-dark(#1C2430,#EEF1F2);--soft:light-dark(#4A5563,#B4BEC6);--line:light-dark(#DAD5CB,#36403F);--pri:light-dark(#0F6E6A,#4FB3AC);--priInk:light-dark(#FFFFFF,#0B1A19);--priText:light-dark(#0F5F5B,#7CD0C9);--tint:light-dark(#E3F1EF,#1B3634);--acc:light-dark(#B4530A,#F0A060);--accInk:light-dark(#FFFFFF,#231203);--warm:light-dark(#FFF4E5,#3A2A17);--warmInk:light-dark(#8A3F07,#F5C089);--mute:light-dark(#EFECE6,#232A2D);--grid:light-dark(#E6E1D8,#2E3739);--fs:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(17px * var(--fs))}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;padding:24px 18px 110px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:1.75rem;line-height:1.15;text-wrap:balance}
+h2{margin:0;font-size:1.25rem;line-height:1.25}
+p{margin:0}
+.sub{color:var(--soft)}
+.small{font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hero{background:var(--pri);color:var(--priInk);border:0}
+.tint{background:var(--tint);border:0}
+.warm{background:var(--warm);border:0}
+.row{display:flex;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button,.btn{font:inherit;cursor:pointer;min-height:52px;border-radius:14px;border:0;padding:0 18px;font-weight:700;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.b-pri{background:var(--pri);color:var(--priInk)}
+.b-acc{background:var(--acc);color:var(--accInk)}
+.b-out{background:transparent;border:2px solid var(--pri);color:var(--priText)}
+.b-ghost{background:transparent;color:var(--priText);min-height:44px;padding:0 4px;font-size:1rem}
+.b-white{background:#FFFFFF;color:#0F5F5B}
+.wide{width:100%}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:6px;background:var(--mute);padding:5px;border-radius:14px}
+.seg button{min-height:48px;background:transparent;color:var(--soft);font-weight:400;font-size:1rem;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--priText);font-weight:700}
+label{font-weight:700;font-size:1.05rem}
+.field{display:flex;flex-direction:column;gap:6px}
+.inp{display:flex;align-items:center;gap:10px}
+input[type=text],input[type=date],textarea{font:inherit;font-size:1.3rem;height:56px;width:100%;border:2px solid #9AA3AE;border-radius:12px;padding:0 14px;background:var(--card);color:var(--ink)}
+textarea{height:auto;min-height:56px;padding:10px 14px;font-size:1.05rem}
+input[type=date]{font-size:1.05rem}
+.unit{font-size:1.15rem;width:2.4em}
+.err{color:light-dark(#B42318,#FF9C92);font-weight:700}
+.big{font-size:2.4rem;font-weight:700;line-height:1.1}
+.pill{display:inline-block;font-size:.9rem;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--warm);color:var(--warmInk)}
+.bar{flex:1;height:12px;border-radius:6px;background:var(--mute);overflow:hidden}.bar>i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.hero .bar{background:rgba(255,255,255,.3)}.hero .bar>i{background:#FFFFFF}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;color:var(--ink);font-weight:400;font-size:1rem;justify-content:flex-start;width:100%}
+.item.now{background:var(--tint);border:3px solid var(--pri)}
+.item.lock{background:var(--mute);border-color:transparent;cursor:default}
+.dot{width:42px;height:42px;flex:none;border-radius:21px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.item b{display:block;font-size:1.05rem;line-height:1.25}
+.opt svg{flex:none}
+.opt{width:100%;justify-content:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);color:var(--ink);font-weight:400;padding:10px 14px;line-height:1.3}
+.opt.ok{border-color:var(--pri);background:var(--tint);font-weight:700}
+.opt.no{border-color:var(--acc);background:var(--warm)}
+.chart svg{display:block;width:100%;height:auto}
+.ph{border-radius:16px;background:var(--tint);display:flex;align-items:center;justify-content:center;color:var(--priText)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{flex-direction:column;gap:2px;min-height:76px;background:transparent;color:var(--soft);font-weight:400;font-size:.88rem;border-radius:0;padding:0}
+nav button[aria-current=page]{color:var(--priText);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:520px;width:100%}
+ul.ing{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;font-size:1rem;background:var(--card);border:2px solid #9AA3AE;color:var(--ink);font-weight:400}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--priInk);border-color:var(--pri);font-weight:700}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:none;min-height:48px;padding:0 14px;font-size:1rem}
+.meal{display:flex;flex-direction:column;gap:2px}.meal span{font-size:.85rem;font-weight:700;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){main{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+<style>main{padding-top:calc(24px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))}nav{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F6E6A">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi diabetes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<div id="app"><main id="main" tabindex="-1"></main></div>
+<nav aria-label="Menú principal"><div class="in" id="nav"></div></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+const MODULES = [
+ {t:"Entender mi diabetes", q:"¿Qué me pasa y qué puedo hacer?", goal:"Apuntar mi peso, mi altura y mi HbA1c en la app", goalDaily:false,
+  screens:[
+   ["Qué es la diabetes tipo 2","El azúcar de la comida es la energía del cuerpo. En la diabetes tipo 2, ese azúcar no entra bien en las células y se queda en la sangre. Con el tiempo, el exceso de azúcar puede dañar el cuerpo."],
+   ["Por qué aparece","Influyen la herencia, el peso, moverse poco y la edad. No es culpa tuya. Lo importante es lo que puedes hacer a partir de hoy."],
+   ["Se puede controlar","Con buena alimentación, movimiento y, si hace falta, medicación, la diabetes se puede controlar. Algunas personas que pierden bastante peso consiguen que la diabetes entre en remisión."],
+   ["Tu primer paso","Apunta en la app tu peso, tu altura y tu última hemoglobina glicosilada (HbA1c). Así podrás ver cómo mejoras semana a semana."]],
+  key:"Lo que haga en los próximos meses cuenta mucho para mi salud futura.",
+  quiz:[["En la diabetes tipo 2, el azúcar…",["Se queda en la sangre en vez de entrar en las células","Desaparece del cuerpo","Solo está en los dulces"],0],
+        ["¿Es culpa mía tener diabetes?",["Sí, siempre","No, influyen la herencia, la edad y otros factores","Solo si como dulces"],1],
+        ["¿Se puede controlar la diabetes tipo 2?",["No, nunca","Sí, con alimentación, movimiento y tratamiento","Solo con insulina"],1]]},
+ {t:"Mi plato saludable", q:"¿Qué como a partir de ahora?", goal:"Usar el método del plato en una comida al día", goalDaily:true,
+  screens:[
+   ["El método del plato","Imagina tu plato dividido: la mitad, verduras. Un cuarto, proteína: pescado, legumbres, huevo o pollo. El otro cuarto, hidratos integrales: pan, arroz o pasta integral, o patata."],
+   ["La dieta mediterránea","Es la base: verduras, fruta entera, legumbres, frutos secos, pescado y aceite de oliva virgen extra. Es la dieta con más pruebas de que protege el corazón."],
+   ["Qué comer menos","Carne roja y embutidos, bollería, ultraprocesados y sal. No están prohibidos, pero mejor de vez en cuando."]],
+  key:"No hay alimentos prohibidos; hay un plato que me ayuda.",
+  quiz:[["¿Qué parte del plato deben ocupar las verduras?",["Un cuarto","La mitad","Nada"],1],
+        ["¿Qué aceite es mejor para aliñar?",["Aceite de oliva virgen extra","Mantequilla","Aceite de palma"],0],
+        ["¿Cuál de estos conviene comer menos?",["Legumbres","Embutidos","Verduras"],1]]},
+ {t:"Hidratos y bebidas", q:"¿Puedo comer pan, fruta o legumbres?", goal:"Cambiar refrescos y zumos por agua", goalDaily:true,
+  screens:[
+   ["Los hidratos no son el enemigo","Pan, arroz, pasta, patata, legumbres y fruta tienen hidratos. Puedes comerlos: lo que importa es elegir los buenos y no pasarte de cantidad."],
+   ["Elige mejor","Mejor integrales, legumbres y fruta entera. Limita el pan blanco, el arroz blanco en exceso y el azúcar añadido."],
+   ["Qué beber","El agua es tu bebida principal. Evita refrescos y zumos, aunque sean naturales. El alcohol, mejor nada; si lo tomas, poco y con comida."],
+   ["Leer una etiqueta en 3 pasos","1. Mira los azúcares: cuantos menos, mejor. 2. Mira la fibra: cuanta más, mejor. 3. Mira la sal: cuanta menos, mejor."]],
+  key:"Cambio el tipo de hidrato antes de quitarlo.",
+  quiz:[["¿Puedo comer legumbres?",["No, nunca","Sí, son muy buenas","Solo una vez al año"],1],
+        ["¿Qué bebida es mejor para cada día?",["Zumo de naranja","Refresco","Agua"],2],
+        ["En una etiqueta, ¿qué conviene que tenga más?",["Fibra","Azúcar","Sal"],0]]},
+ {t:"Moverme más", q:"¿Cuánto ejercicio necesito?", goal:"Caminar de 20 a 30 minutos, 3 días esta semana", goalDaily:true,
+  screens:[
+   ["Tu meta final","Moverte unos 150 minutos a la semana a paso ligero, repartidos en 3 o más días. Por ejemplo, 30 minutos, 5 días. Empieza con menos y ve sumando."],
+   ["Fuerza también","Dos o tres veces por semana, ejercicios de fuerza: levantarte de la silla varias veces, sentadillas suaves o bandas elásticas."],
+   ["No estés mucho rato sentado","Si pasas mucho tiempo sentado, levántate y camina un poco cada 30 minutos."],
+   ["Con cuidado","Empieza poco a poco. Si notas dolor en el pecho, o tienes problemas en los pies o en la vista, consulta antes con tu médico."]],
+  key:"Cada paseo cuenta.",
+  quiz:[["¿Cuántos minutos a la semana conviene moverse?",["Unos 150","10","Ninguno"],0],
+        ["¿Cada cuánto conviene levantarse si estás sentado?",["Cada 30 minutos","Cada 4 horas","No hace falta"],0],
+        ["Si notas dolor en el pecho al caminar…",["Sigo más rápido","Paro y consulto con mi médico","No pasa nada"],1]]},
+ {t:"Mi peso", q:"¿Cuánto peso debería perder y cómo?", goal:"Pesarme una vez y fijar mi primera meta (5 %)", goalDaily:false,
+  screens:[
+   ["Pocos kilos, mucho beneficio","Perder un 5 a 7 % de tu peso ya mejora el azúcar, la tensión y el colesterol. Si pesas 80 kg, son unos 4 a 6 kg."],
+   ["Más pérdida, más beneficio","Perder más, unos 10 a 15 kg, puede hacer que la diabetes entre en remisión en algunas personas. Hazlo con ayuda de tu equipo sanitario."],
+   ["Cómo pesarte","Una vez por semana, el mismo día, a la misma hora y en ayunas. No hace falta más: el peso sube y baja un poco cada día."],
+   ["Qué es el IMC","El índice de masa corporal relaciona tu peso con tu altura. La app lo calcula sola. Es una guía, no una nota."]],
+  key:"Unos pocos kilos menos ya marcan la diferencia.",
+  quiz:[["¿Cuánto peso hace falta perder para notar mejoría?",["Un 5 a 7 %","La mitad","Nada"],0],
+        ["¿Cada cuánto conviene pesarse?",["Varias veces al día","Una vez por semana","Nunca"],1],
+        ["El IMC relaciona…",["El peso y la altura","El azúcar y la sal","La edad y el peso"],0]]},
+ {t:"Mis análisis y mi medicación", q:"¿Qué significa la HbA1c y para qué son mis pastillas?", goal:"Saber mi HbA1c objetivo y para qué tomo mi medicación", goalDaily:false,
+  screens:[
+   ["Qué es la HbA1c","La hemoglobina glicosilada (HbA1c) es la media de tu azúcar en los últimos 3 meses. Para muchas personas el objetivo es menos de 7 %, pero tu médico fija el tuyo."],
+   ["Cada cuánto se mide","Se mide en un análisis de sangre cada 3 a 6 meses. Apúntala en la app y verás cómo cambia en la gráfica."],
+   ["Tu medicación","Muchas personas toman metformina u otros medicamentos. Ayudan a bajar el azúcar. No los dejes ni cambies la dosis sin hablar con tu médico."],
+   ["Bajada de azúcar (hipoglucemia)","Puede pasar con insulina o con algunas pastillas. Si notas sudor, temblor o mareo: toma 15 g de azúcar (por ejemplo, un vaso pequeño de zumo o 3 sobres de azúcar) y vuelve a medir a los 15 minutos."]],
+  key:"Conozco mi número objetivo y lo reviso con mi equipo.",
+  quiz:[["La HbA1c es…",["El azúcar de este momento","La media del azúcar de los últimos 3 meses","El colesterol"],1],
+        ["¿Puedo dejar la medicación si me encuentro bien?",["Sí","No, siempre consulto antes con mi médico","Solo los fines de semana"],1],
+        ["En una bajada de azúcar, primero…",["Tomo 15 g de azúcar y vuelvo a medir a los 15 minutos","Me voy a dormir","Hago ejercicio"],0]]},
+ {t:"Cuidar pies, ojos, riñones y boca", q:"¿Qué revisiones necesito?", goal:"Mirar mis pies cada día y apuntar mis revisiones", goalDaily:true,
+  screens:[
+   ["Mira tus pies cada día","Busca heridas, ampollas, zonas rojas o cambios de color. Si no llegas a ver la planta, usa un espejo o pide ayuda a alguien de casa. Si ves una herida, avisa a tu enfermera."],
+   ["Cuida tus pies","Sécalos bien entre los dedos, usa calzado cómodo y no andes descalzo. Tu enfermera te los revisará al menos una vez al año."],
+   ["Ojos y riñones","Revisión del fondo de ojo al empezar y luego cada 1 o 2 años, según te diga tu equipo. Un análisis de orina y sangre al año para ver los riñones."],
+   ["Más revisiones","Tensión en cada visita, colesterol una vez al año, dentista una vez al año y vacunas: gripe cada año y las que te indique tu centro de salud."]],
+  key:"Las revisiones detectan problemas cuando aún tienen fácil solución.",
+  quiz:[["¿Cada cuánto conviene mirarse los pies?",["Cada día","Una vez al año","Nunca"],0],
+        ["¿Es buena idea andar descalzo?",["Sí","No"],1],
+        ["¿Cada cuánto conviene ir al dentista?",["Una vez al año","Solo si duele","Cada 10 años"],0]]},
+ {t:"Mi plan para seguir", q:"¿Cómo mantengo los cambios?", goal:"Escribir mi plan personal con 3 compromisos", goalDaily:false,
+  screens:[
+   ["Dejar de fumar","Es el cambio que más protege tu corazón. En tu centro de salud te pueden ayudar."],
+   ["Dormir y el ánimo","Intenta dormir 7 u 8 horas. Es normal sentirse agobiado al principio; si el malestar dura, pide ayuda a tu equipo."],
+   ["Días especiales","Si estás enfermo, de viaje o de celebración, no pasa nada por salirte un día. Si estás enfermo y no puedes comer, consulta con tu centro de salud por tu medicación."],
+   ["Tu plan","Escribe 3 compromisos que quieras mantener y una fecha para revisarlos con tu enfermera. Por ejemplo: «Caminaré 30 minutos, 5 días a la semana» o «Beberé agua en lugar de refrescos». En Mis datos, pestaña Mi plan, tienes más ideas."]],
+  key:"Soy el protagonista de mi tratamiento.",
+  quiz:[["¿Qué cambio protege más el corazón?",["Dejar de fumar","Beber más café","Dormir menos"],0],
+        ["Si me siento agobiado mucho tiempo…",["Lo aguanto solo","Pido ayuda a mi equipo","Dejo el tratamiento"],1],
+        ["Mi plan personal tiene…",["3 compromisos y una fecha de revisión","Una lista de prohibiciones","Nada"],0]]}
+];
+const RECIPES = [
+ {id:"tostada",t:"Tostada integral con tomate y aceite",m:"Desayunos",min:5,r:1,
+  why:"El pan integral tiene más fibra y sube el azúcar más despacio que el blanco.",
+  ing:["1 rebanada grande de pan integral","1 tomate maduro","1 cucharada de aceite de oliva virgen extra","1 loncha de jamón serrano o de queso fresco (opcional)"],
+  steps:["Tuesta el pan.","Ralla el tomate o córtalo en rodajas finas y ponlo encima.","Añade el aceite y, si quieres, el jamón o el queso fresco.","Acompáñalo de café con leche o una infusión, sin azúcar."]},
+ {id:"yogur",t:"Yogur natural con fruta y nueces",m:"Desayunos",min:5,r:1,
+  why:"La fruta entera y los frutos secos aportan fibra y grasas buenas.",
+  ing:["1 yogur natural sin azúcar","1 pieza de fruta (manzana, pera o fresas)","1 puñado pequeño de nueces","Canela al gusto"],
+  steps:["Pon el yogur en un cuenco.","Corta la fruta en trozos pequeños y añádela.","Trocea las nueces por encima y espolvorea canela."]},
+ {id:"garbanzos",t:"Garbanzos con espinacas",m:"Comidas",min:30,r:2,
+  why:"Las legumbres tienen mucha fibra y suben el azúcar despacio. Acompáñalo con ensalada.",
+  ing:["1 bote de garbanzos cocidos, escurridos","1 bolsa de espinacas frescas","2 dientes de ajo","1 rebanada de pan integral","1 cucharadita de comino y otra de pimentón","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Lava los garbanzos con agua y escúrrelos.","Dora en el aceite los ajos y el pan. Sácalos y májalos con el comino.","Rehoga las espinacas en la misma sartén hasta que bajen.","Añade los garbanzos, el majado y el pimentón con un vaso de agua.","Cuece 10 minutos a fuego suave y sirve."]},
+ {id:"lentejas",t:"Lentejas con verduras",m:"Comidas",min:40,r:4,
+  why:"Un plato completo: legumbre, verdura y aceite de oliva, sin embutidos.",
+  ing:["2 vasos de lentejas pardinas","1 cebolla","1 zanahoria","1 pimiento verde","1 tomate","1 patata pequeña","1 hoja de laurel y pimentón","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Lava las lentejas.","Pica la cebolla, la zanahoria, el pimiento, el tomate y la patata.","Ponlo todo en una olla con el laurel, el pimentón y el aceite.","Cubre con agua fría y cuece unos 35 minutos a fuego medio.","Prueba de sal al final, con poca cantidad."]},
+ {id:"arroz",t:"Arroz integral con pollo y verduras",m:"Comidas",min:45,r:2,
+  why:"El arroz integral y mucha verdura llenan el plato sin subir tanto el azúcar.",
+  ing:["1 vaso pequeño de arroz integral","1 pechuga de pollo","1 calabacín","1 pimiento rojo","1 puñado de judías verdes","1 diente de ajo","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Cuece el arroz integral según el paquete (unos 30 minutos).","Corta el pollo y las verduras en trozos pequeños.","Saltea el ajo y el pollo en el aceite hasta que se dore.","Añade las verduras y cocina 10 minutos.","Mezcla con el arroz escurrido. La mitad del plato debe ser verdura."]},
+ {id:"ensalada",t:"Ensalada de alubias",m:"Comidas",min:10,r:2,
+  why:"Una forma fresca de comer legumbre en verano.",
+  ing:["1 bote de alubias blancas cocidas","1 tomate","1 pimiento verde","½ cebolleta","1 lata de atún al natural","Vinagre y 2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Lava y escurre las alubias.","Pica el tomate, el pimiento y la cebolleta.","Mézclalo todo con el atún.","Aliña con aceite y vinagre."]},
+ {id:"merluza",t:"Merluza al horno con calabacín",m:"Cenas",min:25,r:2,
+  why:"Pescado y verdura al horno: una cena ligera con poca grasa añadida.",
+  ing:["2 lomos de merluza","1 calabacín","1 cebolla pequeña","1 limón","Perejil y ajo","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Enciende el horno a 200 grados.","Corta el calabacín y la cebolla en rodajas y ponlos en la bandeja.","Coloca la merluza encima con ajo, perejil y unas gotas de limón.","Riega con el aceite y hornea 15 a 20 minutos."]},
+ {id:"pisto",t:"Pisto con huevo",m:"Cenas",min:35,r:2,
+  why:"Mucha verdura y un huevo como proteína. Toma un trozo pequeño de pan integral.",
+  ing:["1 calabacín","1 pimiento rojo y 1 verde","1 cebolla","2 tomates o 1 vaso de tomate triturado","2 huevos","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Pica todas las verduras en dados.","Pocha la cebolla y los pimientos en el aceite 10 minutos.","Añade el calabacín y, después, el tomate. Cocina 15 minutos.","Haz dos huecos, casca los huevos y tapa hasta que cuajen."]},
+ {id:"tortilla",t:"Tortilla de calabacín con ensalada",m:"Cenas",min:20,r:2,
+  why:"Cambiar la patata por calabacín hace una tortilla más ligera.",
+  ing:["1 calabacín grande","1 cebolla pequeña","3 huevos","1 cucharada de aceite de oliva virgen extra","Lechuga y tomate para la ensalada"],
+  steps:["Corta el calabacín y la cebolla finos y hazlos a fuego suave en el aceite.","Bate los huevos y mézclalos con la verdura.","Cuaja la tortilla por los dos lados.","Sírvela con una ensalada grande."]}
+];
+
+RECIPES.push(
+ {id:"pollohorno",t:"Pollo al horno con verduras",m:"Comidas",min:50,r:2,
+  why:"Proteína magra y mucha verdura asada. Si añades patata, que sea poca.",
+  ing:["2 muslos de pollo sin piel","1 calabacín","1 pimiento rojo","1 cebolla","1 patata pequeña (opcional)","Ajo, romero y tomillo","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Enciende el horno a 200 grados.","Corta las verduras en trozos grandes y ponlas en la bandeja.","Coloca el pollo encima con el ajo y las hierbas.","Riega con el aceite y hornea unos 45 minutos, dándole la vuelta a mitad."]},
+ {id:"salmon",t:"Salmón a la plancha con judías verdes",m:"Comidas",min:25,r:2,
+  why:"El pescado azul tiene grasas buenas para el corazón.",
+  ing:["2 lomos de salmón","2 puñados de judías verdes","1 patata pequeña","1 limón","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Cuece las judías y la patata en trozos unos 15 minutos.","Haz el salmón a la plancha 3 o 4 minutos por cada lado.","Sirve con las judías y la patata, y unas gotas de limón.","Aliña con el aceite en crudo."]},
+ {id:"pasta",t:"Pasta integral con verduras y atún",m:"Comidas",min:20,r:2,
+  why:"La pasta integral, en ración pequeña y con mucha verdura, sube menos el azúcar.",
+  ing:["2 puñados de pasta integral","1 calabacín","1 berenjena pequeña","1 vaso de tomate triturado","1 lata de atún al natural","Orégano y 1 cucharada de aceite de oliva virgen extra"],
+  steps:["Cuece la pasta según el paquete, mejor un poco firme.","Saltea el calabacín y la berenjena en dados con el aceite.","Añade el tomate y el orégano y cocina 5 minutos.","Mezcla con la pasta y el atún escurrido."]},
+ {id:"paella",t:"Paella de verduras y pollo",m:"Comidas",min:45,r:4,
+  why:"Mucha verdura y poco arroz: sírvela en ración pequeña con una ensalada.",
+  ing:["1 vaso de arroz","1 pechuga de pollo en trozos","1 puñado de judías verdes planas","1 pimiento rojo","1 tomate rallado","1 alcachofa (opcional)","Azafrán o colorante y 2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Dora el pollo en el aceite y apártalo.","Sofríe las verduras y el tomate rallado.","Añade el arroz, el pollo y 3 vasos de caldo o agua con el azafrán.","Cuece 18 minutos sin remover y deja reposar 5 minutos."]},
+ {id:"alubias",t:"Alubias blancas estofadas con verduras",m:"Comidas",min:35,r:4,
+  why:"Legumbre con verduras y sin embutidos: mucha fibra y poca grasa.",
+  ing:["1 bote grande de alubias blancas cocidas","1 cebolla","1 zanahoria","1 pimiento verde","1 puerro","1 cucharadita de pimentón","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Pica las verduras y póchalas en el aceite 10 minutos.","Añade el pimentón y, enseguida, un vaso de agua.","Incorpora las alubias lavadas y escurridas.","Cuece 15 minutos a fuego suave."]},
+ {id:"bacalao",t:"Bacalao con tomate y pimientos",m:"Comidas",min:30,r:2,
+  why:"Pescado blanco con sofrito casero: ligero y saciante. Usa bacalao desalado.",
+  ing:["2 lomos de bacalao desalado","1 pimiento rojo","1 cebolla","1 vaso de tomate triturado","1 diente de ajo","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Pocha la cebolla, el ajo y el pimiento en el aceite.","Añade el tomate y cocina 10 minutos.","Pon el bacalao encima, tapa y cocina 8 a 10 minutos.","Sírvelo con una ensalada o verdura cocida."]},
+ {id:"crema",t:"Crema de calabacín con huevo duro",m:"Cenas",min:30,r:2,
+  why:"Una cena ligera y templada. El huevo añade proteína para quedar saciado.",
+  ing:["2 calabacines","1 puerro","1 patata pequeña","2 huevos","1 quesito light (opcional)","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Cuece los huevos 10 minutos.","Rehoga el puerro en el aceite, añade el calabacín y la patata en trozos.","Cubre con agua y cuece 15 minutos.","Tritura (con el quesito si quieres) y sirve con el huevo picado por encima."]},
+ {id:"judias",t:"Judías verdes con patata y huevo",m:"Cenas",min:25,r:2,
+  why:"Un plato de siempre: mucha verdura, poca patata y un huevo.",
+  ing:["4 puñados de judías verdes","1 patata pequeña","2 huevos","1 diente de ajo","1 cucharadita de pimentón","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Cuece las judías y la patata en trozos 15 minutos, y los huevos 10 minutos.","Escurre la verdura.","Dora el ajo en el aceite, aparta del fuego y añade el pimentón.","Riega la verdura con ese aceite y sirve con el huevo."]},
+ {id:"berenjena",t:"Berenjena rellena de verduras y atún",m:"Cenas",min:45,r:2,
+  why:"La berenjena hace de plato: mucha verdura y proteína con poco hidrato.",
+  ing:["1 berenjena grande","1 cebolla","1 tomate","1 lata de atún al natural","1 puñado pequeño de queso rallado","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Parte la berenjena a lo largo, haz cortes en la carne y ásala 20 minutos a 200 grados.","Saca la carne y sofríela con la cebolla y el tomate en el aceite.","Mezcla con el atún y rellena las berenjenas.","Pon un poco de queso por encima y gratina 10 minutos."]},
+ {id:"revuelto",t:"Revuelto de setas y espárragos",m:"Cenas",min:15,r:2,
+  why:"Cena rápida con verdura y huevo. Acompáñala con una rebanada de pan integral.",
+  ing:["1 bandeja de champiñones o setas","1 manojo de espárragos trigueros","3 huevos","1 diente de ajo","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Corta las setas y los espárragos en trozos.","Saltéalos con el ajo en el aceite 6 a 8 minutos.","Añade los huevos batidos y remueve a fuego bajo hasta que cuajen.","Sirve recién hecho."]},
+ {id:"sardinas",t:"Sardinas al horno con ensalada de tomate",m:"Cenas",min:20,r:2,
+  why:"Pescado azul económico y rico en grasas buenas.",
+  ing:["8 sardinas limpias","2 tomates","½ cebolla","Perejil y ajo","1 limón","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Enciende el horno a 200 grados.","Pon las sardinas en la bandeja con ajo, perejil y unas gotas de aceite.","Hornea 10 a 12 minutos.","Sirve con una ensalada de tomate y cebolla aliñada."]},
+ {id:"sopa",t:"Sopa de verduras con pescado",m:"Cenas",min:30,r:2,
+  why:"Caliente, ligera y con proteína. Sin pasta ni pan, o muy poco.",
+  ing:["1 puerro","1 zanahoria","1 rama de apio","1 nabo o 1 calabacín","2 filetes de merluza o pescadilla","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Pica las verduras y rehógalas en el aceite.","Cubre con agua y cuece 20 minutos.","Añade el pescado en trozos los últimos 5 minutos.","Prueba de sal al final, con poca cantidad."]}
+);
+
+RECIPES.push(
+ {id:"caballa",t:"Caballa al horno con pimientos",m:"Comidas",min:30,r:2,
+  why:"Pescado azul con grasas buenas para el corazón y verdura asada.",
+  ing:["2 caballas limpias o en lomos","1 pimiento rojo y 1 verde","1 cebolla","1 patata pequeña (opcional)","Ajo y perejil","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Enciende el horno a 200 grados.","Asa 15 minutos los pimientos y la cebolla en tiras.","Pon la caballa encima con ajo y perejil.","Hornea 10 a 12 minutos más y sirve."]},
+ {id:"ensalentejas",t:"Ensalada de lentejas",m:"Comidas",min:15,r:2,
+  why:"Legumbre fresca para días de calor, con mucha verdura cruda.",
+  ing:["1 bote de lentejas cocidas","1 tomate","1 pimiento verde","½ cebolleta","1 huevo duro","Vinagre y 2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Lava y escurre las lentejas.","Pica el tomate, el pimiento y la cebolleta.","Mézclalo todo con el huevo duro picado.","Aliña con aceite y vinagre."]},
+ {id:"pavo",t:"Pavo a la plancha con champiñones y ensalada",m:"Comidas",min:20,r:2,
+  why:"Carne blanca y magra con verdura salteada y ensalada.",
+  ing:["2 filetes de pechuga de pavo","1 bandeja de champiñones","1 diente de ajo","Lechuga, tomate y zanahoria rallada","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Saltea los champiñones laminados con el ajo y la mitad del aceite.","Haz el pavo a la plancha 3 minutos por cada lado.","Prepara una ensalada grande.","Sirve el pavo con los champiñones y la ensalada aliñada."]},
+ {id:"guisantes",t:"Guisantes con huevo y un poco de jamón",m:"Comidas",min:25,r:2,
+  why:"Los guisantes son legumbre verde: fibra y proteína. Poco jamón, solo para dar sabor.",
+  ing:["1 bolsa de guisantes congelados","1 cebolla","2 huevos","1 loncha de jamón serrano en tiras","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Pocha la cebolla picada en el aceite.","Añade el jamón y los guisantes con medio vaso de agua.","Cocina 10 minutos tapado.","Casca los huevos encima y tapa hasta que cuajen."]},
+ {id:"gazpacho",t:"Gazpacho con huevo y atún",m:"Cenas",min:15,r:2,
+  why:"Verdura cruda en forma de bebida fría. Con huevo y atún es una cena completa.",
+  ing:["4 tomates maduros","½ pepino","½ pimiento verde","1 diente de ajo","1 huevo duro y 1 lata de atún al natural","Vinagre y 2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Trocea las verduras y tritúralas con el ajo, el vinagre y el aceite.","Cuela si quieres y enfría en la nevera.","Sirve con el huevo duro picado y el atún por encima.","Toma pan integral solo si te apetece, una rebanada pequeña."]},
+ {id:"brocoli",t:"Brócoli salteado con gambas",m:"Cenas",min:15,r:2,
+  why:"Verdura verde con proteína ligera, lista en pocos minutos.",
+  ing:["1 brócoli","1 bolsa de gambas peladas","2 dientes de ajo","1 guindilla (opcional)","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Separa el brócoli en ramitos y cuécelo 4 minutos.","Dora el ajo en láminas en el aceite.","Añade las gambas y saltea 2 minutos.","Incorpora el brócoli, saltea todo junto y sirve."]},
+ {id:"hamburguesa",t:"Hamburguesa casera de pollo con ensalada",m:"Cenas",min:20,r:2,
+  why:"Hecha en casa con pollo picado: sin aditivos y con menos grasa. Sin pan, o con pan integral pequeño.",
+  ing:["2 pechugas de pollo picadas (pídelas picadas en la carnicería)","½ cebolla rallada","1 huevo","Perejil y ajo","Lechuga, tomate y pepino","1 cucharada de aceite de oliva virgen extra"],
+  steps:["Mezcla el pollo con la cebolla, el huevo, el ajo y el perejil.","Forma 2 hamburguesas.","Hazlas a la plancha con unas gotas de aceite, 4 minutos por cada lado.","Sirve con una ensalada grande."]},
+ {id:"dorada",t:"Dorada al horno con verduras",m:"Cenas",min:30,r:2,
+  why:"Pescado blanco al horno: ligero y con poca grasa añadida.",
+  ing:["1 dorada grande limpia","1 tomate","1 cebolla","1 calabacín","1 limón","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Enciende el horno a 200 grados.","Pon las verduras en rodajas en la bandeja.","Coloca la dorada encima con rodajas de limón dentro.","Riega con el aceite y hornea 20 a 25 minutos."]},
+ {id:"menestra",t:"Menestra de verduras con huevo",m:"Cenas",min:30,r:2,
+  why:"Muchas verduras distintas en un plato. El huevo aporta la proteína.",
+  ing:["1 bolsa de menestra congelada (judías, guisantes, zanahoria, alcachofa)","1 cebolla","2 huevos duros","1 diente de ajo","2 cucharadas de aceite de oliva virgen extra"],
+  steps:["Cuece la menestra según el paquete.","Pocha la cebolla y el ajo en el aceite.","Añade la verdura escurrida y saltea 5 minutos.","Sirve con el huevo duro en cuartos."]}
+);
+const MENU = [
+ ["Lunes","Tostada integral con tomate y aceite, café con leche","garbanzos","merluza"],
+ ["Martes","Yogur natural con fruta y nueces","salmon","crema"],
+ ["Miércoles","Pan integral con queso fresco y tomate, infusión","lentejas","pisto"],
+ ["Jueves","Café con leche, una pieza de fruta y un puñado de nueces","pollohorno","sopa"],
+ ["Viernes","Tostada integral con tomate y aceite, café con leche","alubias","judias"],
+ ["Sábado","Yogur natural con fruta y nueces","paella","berenjena"],
+ ["Domingo","Pan integral con queso fresco y tomate, infusión","bacalao","revuelto"],
+ ["Lunes","Yogur natural con fruta y nueces","arroz","tortilla"],
+ ["Martes","Pan integral con queso fresco y tomate, infusión","caballa","sardinas"],
+ ["Miércoles","Café con leche, una pieza de fruta y un puñado de nueces","ensalentejas","gazpacho"],
+ ["Jueves","Tostada integral con tomate y aceite, café con leche","pavo","brocoli"],
+ ["Viernes","Yogur natural con fruta y nueces","guisantes","hamburguesa"],
+ ["Sábado","Pan integral con queso fresco y tomate, infusión","pasta","dorada"],
+ ["Domingo","Café con leche, una pieza de fruta y un puñado de nueces","ensalada","menestra"]
+];
+const CHECKS = [["pies","Revisión de pies con la enfermera",12],["ojos","Fondo de ojo",12],["rinon","Análisis de riñón (orina y sangre)",12],["dentista","Dentista",12],["gripe","Vacuna de la gripe",12],["colesterol","Análisis de colesterol",12]];
+
+const PLEDGES = [
+ ["Moverme","Caminaré 30 minutos, 5 días a la semana."],
+ ["Moverme","Me levantaré a caminar un poco cada 30 minutos si estoy sentado."],
+ ["Moverme","Haré ejercicios de fuerza con una silla 2 días a la semana."],
+ ["Comer","Llenaré la mitad del plato con verduras en la comida."],
+ ["Comer","Comeré legumbres 3 veces por semana."],
+ ["Comer","Cambiaré el pan blanco por pan integral."],
+ ["Beber","Beberé agua en lugar de refrescos y zumos."],
+ ["Beber","No tomaré alcohol entre semana."],
+ ["Cuidarme","Me pesaré una vez por semana, el mismo día."],
+ ["Cuidarme","Miraré mis pies cada noche antes de acostarme."],
+ ["Cuidarme","Tomaré mi medicación cada día como me han indicado."],
+ ["Cuidarme","Pediré ayuda en mi centro de salud para dejar de fumar."],
+ ["Cuidarme","Dormiré 7 u 8 horas: me acostaré a la misma hora."]
+];
+const GOALS = [
+ [["Apuntar mi peso, mi altura y mi HbA1c en la app",0],["Leer este módulo con alguien de mi familia",0],["Escribir 3 dudas para mi próxima visita",0]],
+ [["Usar el método del plato en una comida al día",1],["Comer verdura en la comida y en la cena",1],["Cocinar y aliñar solo con aceite de oliva",1]],
+ [["Cambiar refrescos y zumos por agua",1],["Cambiar el pan blanco por pan integral",1],["Comer la fruta entera, no en zumo",1]],
+ [["Caminar de 20 a 30 minutos",1],["Levantarme cada 30 minutos si estoy sentado",1],["Hacer 10 sentadillas con ayuda de una silla",1]],
+ [["Pesarme y elegir mi meta de peso",0],["Servirme raciones un poco más pequeñas",1],["No picar entre horas",1]],
+ [["Saber mi HbA1c objetivo y para qué tomo mi medicación",0],["Tomar mi medicación cada día a la misma hora",1],["Apuntar la fecha de mi próximo análisis",0]],
+ [["Mirar mis pies cada día",1],["Apuntar mis revisiones en la app",0],["Pedir cita para el fondo de ojo o el dentista",0]],
+ [["Escribir mi plan con 3 compromisos",0],["Dormir 7 u 8 horas",1],["Hablar con mi enfermera sobre cómo me siento",0]]
+];
+
+/* Ilustraciones propias (SVG dibujado para esta app): sin derechos de terceros */
+const ILL=(()=>{
+ let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const scatter=(n,cx,cy,rx,ry,fn)=>{let o='';for(let i=0;i<n;i++){const a=rnd()*6.283,r=Math.sqrt(rnd());o+=fn(cx+Math.cos(a)*r*rx,cy+Math.sin(a)*r*ry,i)}return o};
+ const wrap=(bg,body)=>`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect width="320" height="180" fill="${bg}"/>${body}</svg>`;
+ const shadow=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx*0.18}" fill="#000" opacity=".10"/>`;
+ const bowl=(cx,cy,r,col,fill)=>`${shadow(cx,cy+r*0.62,r*0.95)}<path d="M${cx-r} ${cy}A${r} ${r*0.62} 0 0 0 ${cx+r} ${cy}Z" fill="${col}"/><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*0.28}" fill="${fill}"/><path d="M${cx-r} ${cy}A${r} ${r*0.62} 0 0 0 ${cx+r} ${cy}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>`;
+ const plate=(cx,cy,r)=>`${shadow(cx,cy+r*0.42,r)}<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*0.42}" fill="#FFFFFF"/><ellipse cx="${cx}" cy="${cy}" rx="${r*0.78}" ry="${r*0.32}" fill="#F1EEE8"/>`;
+ const leaf=(x,y,s,c='#4E9A5B',rot)=>`<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s*0.45}" fill="${c}" transform="rotate(${rot??Math.round(rnd()*180)} ${x} ${y})"/>`;
+ const dot=(c,r)=>(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}"/>`;
+ const R={
+  tostada(){seed=3;return wrap('#F3E4CC',`${shadow(150,150,120)}<rect x="40" y="70" width="230" height="80" rx="10" fill="#B07A45"/><rect x="40" y="70" width="230" height="10" rx="5" fill="#C48D55"/>
+   <rect x="78" y="48" width="130" height="88" rx="26" fill="#9C6A36"/><rect x="86" y="56" width="114" height="74" rx="20" fill="#E8C48E"/>${scatter(14,143,93,46,26,(x,y)=>`<circle cx="${x}" cy="${y}" r="${6+rnd()*6}" fill="#D9453B" opacity=".85"/>`)}${scatter(6,143,93,40,22,dot('#E8C64A',2.5))}
+   <circle cx="252" cy="62" r="26" fill="#FFFFFF"/><circle cx="252" cy="62" r="19" fill="#7A4B2A"/><path d="M278 56q14 0 14 10t-14 10" fill="none" stroke="#FFFFFF" stroke-width="6"/>`)},
+  yogur(){seed=5;return wrap('#E9EEF6',`${bowl(160,92,92,'#3E7CB1','#FBFAF6')}${scatter(7,160,92,64,16,(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#D3344C"/><circle cx="${x-3}" cy="${y-3}" r="2.5" fill="#fff" opacity=".5"/>`)}${scatter(5,160,90,60,14,(x,y)=>`<path d="M${x-10} ${y}q10 -14 20 0q-10 8 -20 0z" fill="#8B5A2B"/>`)}${scatter(4,160,94,60,14,(x,y)=>`<path d="M${x-12} ${y+4}a12 9 0 0 1 24 0z" fill="#F4E3A1" stroke="#C9D85A" stroke-width="3"/>`)}`)},
+  garbanzos(){seed=7;return wrap('#F6EBD9',`${bowl(160,86,100,'#C0603B','#E3A44C')}${scatter(40,160,86,80,22,(x,y)=>`<circle cx="${x}" cy="${y}" r="6.5" fill="#EBCB86" stroke="#C99A4E" stroke-width="1.5"/>`)}${scatter(12,160,84,78,20,(x,y)=>leaf(x,y,11,'#3F7F43'))}`)},
+  lentejas(){seed=9;return wrap('#EFE7DA',`${shadow(160,158,110)}<rect x="62" y="70" width="196" height="84" rx="20" fill="#4A4F57"/><rect x="40" y="76" width="30" height="12" rx="6" fill="#4A4F57"/><rect x="250" y="76" width="30" height="12" rx="6" fill="#4A4F57"/><ellipse cx="160" cy="72" rx="98" ry="20" fill="#8A5A34"/>${scatter(60,160,72,88,15,dot('#6B4423',3))}${scatter(9,160,72,80,13,(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#EE8A2E" stroke="#F7B56B" stroke-width="2"/>`)}${scatter(6,160,72,80,13,(x,y)=>`<rect x="${x}" y="${y}" width="10" height="7" rx="2" fill="#5FA046"/>`)}`)},
+  arroz(){seed=11;return wrap('#F3EEE2',`${plate(160,96,128)}${scatter(70,130,94,50,18,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="2" fill="#D8C9A3" transform="rotate(${Math.round(rnd()*180)} ${x} ${y})"/>`)}${scatter(6,192,90,26,10,(x,y)=>`<rect x="${x-9}" y="${y-7}" width="18" height="14" rx="5" fill="#E7B877" stroke="#C88D46" stroke-width="2"/>`)}${scatter(6,195,104,26,8,(x,y)=>`<rect x="${x}" y="${y}" width="12" height="8" rx="2" fill="#D9453B"/>`)}${scatter(7,150,104,40,10,(x,y)=>`<rect x="${x}" y="${y}" width="20" height="4" rx="2" fill="#4E9A5B" transform="rotate(${Math.round(rnd()*60-30)} ${x} ${y})"/>`)}`)},
+  ensalada(){seed=13;return wrap('#E8F1E4',`${bowl(160,88,100,'#E5DCC9','#7DBE6A')}${scatter(26,160,86,80,20,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" fill="#F7F2E6" stroke="#D9CFB8" stroke-width="1.2"/>`)}${scatter(9,160,86,76,18,(x,y)=>`<rect x="${x}" y="${y}" width="10" height="10" rx="2" fill="#D9453B"/>`)}${scatter(5,160,86,70,16,(x,y)=>`<rect x="${x}" y="${y}" width="16" height="10" rx="3" fill="#C99A6E"/>`)}`)},
+  merluza(){seed=15;return wrap('#E4EEF0',`${shadow(160,150,130)}<rect x="30" y="60" width="260" height="88" rx="18" fill="#D9D3CA"/><rect x="38" y="66" width="244" height="76" rx="14" fill="#B8B0A4"/>${scatter(10,160,108,100,26,(x,y)=>`<circle cx="${x}" cy="${y}" r="10" fill="#9CC46A" stroke="#4E7F33" stroke-width="3"/>`)}
+   <path d="M95 96q50 -26 120 -4q12 6 0 14q-70 20 -120 -2q-8 -4 0 -8z" fill="#FAF6EE" stroke="#E5DCCB" stroke-width="2"/><path d="M110 98q40 -12 90 0" fill="none" stroke="#E9DFC9" stroke-width="2"/>${scatter(8,155,96,50,8,dot('#3F7F43',2.2))}<circle cx="246" cy="84" r="13" fill="#F4D03F" stroke="#FFF6C2" stroke-width="3"/>`)},
+  pisto(){seed=17;return wrap('#F6E6DA',`${shadow(150,160,90)}<rect x="210" y="84" width="90" height="14" rx="7" fill="#2F3338"/><circle cx="150" cy="90" r="76" fill="#2F3338"/><circle cx="150" cy="89" r="66" fill="#C8432E"/>${scatter(22,150,89,52,52,(x,y)=>`<rect x="${x}" y="${y}" width="9" height="8" rx="2" fill="${['#E5732E','#5FA046','#F2C14E','#A83226'][Math.floor(rnd()*4)]}"/>`)}
+   <ellipse cx="128" cy="78" rx="22" ry="19" fill="#FFFFFF"/><circle cx="130" cy="78" r="9" fill="#F5B21F"/><ellipse cx="174" cy="104" rx="22" ry="19" fill="#FFFFFF"/><circle cx="172" cy="104" r="9" fill="#F5B21F"/>`)},
+  pollohorno(){seed=21;return wrap('#F4E9DA',`${shadow(160,156,128)}<rect x="34" y="58" width="252" height="92" rx="16" fill="#C9C2B6"/><rect x="42" y="64" width="236" height="80" rx="12" fill="#8F877B"/>${scatter(16,160,104,100,26,(x,y)=>`<rect x="${x-8}" y="${y-6}" width="16" height="12" rx="4" fill="${['#D9453B','#9CC46A','#E9C38A','#F2A33A'][Math.floor(rnd()*4)]}"/>`)}
+   <path d="M90 96q20 -30 52 -10q14 18 -6 30q-30 12 -46 -20z" fill="#C8782F"/><circle cx="96" cy="112" r="7" fill="#F1E2C4"/><path d="M180 92q20 -30 52 -10q14 18 -6 30q-30 12 -46 -20z" fill="#B96A27"/><circle cx="186" cy="108" r="7" fill="#F1E2C4"/>${scatter(8,160,100,90,20,(x,y)=>leaf(x,y,5,'#3F7F43'))}`)},
+  salmon(){seed=23;return wrap('#E7EEF2',`${plate(160,96,128)}<path d="M108 76h84q14 0 14 14v8q0 14 -14 14h-84q-14 0 -14 -14v-8q0 -14 14 -14z" fill="#F08A5D"/>${[120,140,160,180].map(x=>`<path d="M${x} 80q8 14 0 28" fill="none" stroke="#FBC3A4" stroke-width="3"/>`).join('')}${scatter(12,200,108,40,8,(x,y)=>`<rect x="${x}" y="${y}" width="24" height="4" rx="2" fill="#4E9A5B" transform="rotate(${Math.round(rnd()*50-25)} ${x} ${y})"/>`)}<circle cx="232" cy="84" r="11" fill="#F4D03F" stroke="#FFF6C2" stroke-width="3"/>`)},
+  pasta(){seed=25;return wrap('#F6EEDC',`${bowl(160,86,100,'#2F5F7A','#C8432E')}${scatter(18,160,84,80,20,(x,y)=>`<rect x="${x-9}" y="${y-3}" width="18" height="7" rx="3" fill="#C9A066" transform="rotate(${Math.round(rnd()*180)} ${x} ${y})"/>`)}${scatter(8,160,84,74,18,(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#9CC46A" stroke="#4E7F33" stroke-width="2"/>`)}${scatter(6,160,84,70,16,(x,y)=>`<rect x="${x}" y="${y}" width="10" height="8" rx="2" fill="#B3A8C9"/>`)}`)},
+  paella(){seed=27;return wrap('#F8EBD3',`${shadow(160,160,140)}<rect x="10" y="84" width="40" height="12" rx="6" fill="#3A3D42"/><rect x="270" y="84" width="40" height="12" rx="6" fill="#3A3D42"/><ellipse cx="160" cy="92" rx="124" ry="58" fill="#3A3D42"/><ellipse cx="160" cy="90" rx="112" ry="50" fill="#E8B23A"/>${scatter(70,160,90,100,42,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2" fill="#F5CF6A"/>`)}${scatter(9,160,90,90,36,(x,y)=>`<rect x="${x-8}" y="${y-6}" width="16" height="12" rx="4" fill="#D79A55"/>`)}${scatter(8,160,90,90,36,(x,y)=>`<rect x="${x}" y="${y}" width="22" height="6" rx="3" fill="#4E9A5B" transform="rotate(${Math.round(rnd()*180)} ${x} ${y})"/>`)}${scatter(7,160,90,90,36,(x,y)=>`<rect x="${x}" y="${y}" width="16" height="5" rx="2" fill="#D9453B"/>`)}`)},
+  alubias(){seed=29;return wrap('#EFE9DD',`${bowl(160,86,100,'#8A5A34','#D98B45')}${scatter(36,160,84,80,20,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" fill="#F7F2E6" stroke="#D9CFB8" stroke-width="1.2"/>`)}${scatter(8,160,84,74,18,(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#EE8A2E"/>`)}${scatter(6,160,84,74,18,(x,y)=>`<rect x="${x}" y="${y}" width="9" height="7" rx="2" fill="#5FA046"/>`)}`)},
+  bacalao(){seed=31;return wrap('#EAF0EE',`${shadow(160,158,120)}<ellipse cx="160" cy="96" rx="124" ry="56" fill="#C0603B"/><ellipse cx="160" cy="92" rx="110" ry="46" fill="#C8432E"/>${scatter(14,160,92,96,36,(x,y)=>`<rect x="${x}" y="${y}" width="16" height="6" rx="3" fill="#E5732E" transform="rotate(${Math.round(rnd()*180)} ${x} ${y})"/>`)}<rect x="104" y="70" width="70" height="40" rx="12" fill="#FAF6EE" stroke="#E5DCCB" stroke-width="2"/><rect x="168" y="82" width="64" height="36" rx="12" fill="#FAF6EE" stroke="#E5DCCB" stroke-width="2"/>${scatter(6,160,90,60,20,dot('#3F7F43',2.4))}`)},
+  crema(){seed=33;return wrap('#EEF3E2',`${bowl(160,84,96,'#FFFFFF','#9CC46A')}<path d="M100 84q60 -14 120 0" fill="none" stroke="#C3DD94" stroke-width="4"/>${scatter(10,160,82,48,12,(x,y)=>`<rect x="${x}" y="${y}" width="9" height="7" rx="2" fill="${rnd()<.5?'#FFFFFF':'#F5C842'}"/>`)}${scatter(4,160,82,60,14,(x,y)=>leaf(x,y,5,'#3F7F43'))}`)},
+  judias(){seed=35;return wrap('#ECF1E6',`${plate(160,96,128)}${scatter(26,140,94,58,18,(x,y)=>`<rect x="${x}" y="${y}" width="28" height="5" rx="2.5" fill="#4E9A5B" transform="rotate(${Math.round(rnd()*70-35)} ${x} ${y})"/>`)}${scatter(5,200,100,26,10,(x,y)=>`<rect x="${x-9}" y="${y-7}" width="18" height="14" rx="5" fill="#EBD8A3"/>`)}<ellipse cx="214" cy="84" rx="20" ry="14" fill="#FFFFFF" stroke="#E5DCCB" stroke-width="2"/><circle cx="214" cy="84" r="8" fill="#F5B21F"/>`)},
+  berenjena(){seed=37;return wrap('#F0E8F2',`${plate(160,98,132)}${[115,205].map(x=>`<ellipse cx="${x}" cy="96" rx="44" ry="22" fill="#4B2A5E"/><ellipse cx="${x}" cy="92" rx="36" ry="16" fill="#C9A37A"/>`).join('')}${scatter(16,160,92,80,12,(x,y)=>`<rect x="${x}" y="${y}" width="7" height="6" rx="2" fill="${rnd()<.5?'#D9453B':'#F5E3A8'}"/>`)}<rect x="146" y="80" width="10" height="16" rx="3" fill="#5FA046"/>`)},
+  revuelto(){seed=39;return wrap('#F7F0DD',`${plate(150,98,122)}<ellipse cx="140" cy="94" rx="70" ry="26" fill="#F7D774"/>${scatter(14,140,92,60,18,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="#B79B7E" stroke="#8D7258" stroke-width="1.5"/>`)}${scatter(8,140,92,60,18,(x,y)=>`<rect x="${x}" y="${y}" width="22" height="5" rx="2.5" fill="#4E9A5B" transform="rotate(${Math.round(rnd()*80-40)} ${x} ${y})"/>`)}<rect x="232" y="70" width="58" height="46" rx="14" fill="#9C6A36"/><rect x="238" y="76" width="46" height="34" rx="10" fill="#D9B27A"/>`)},
+  sardinas(){seed=41;return wrap('#E4EEF4',`${shadow(160,156,128)}<rect x="36" y="60" width="248" height="90" rx="16" fill="#D9D3CA"/>${[78,104,130].map((y,i)=>`<path d="M${70+i*6} ${y}q60 -16 120 0l18 -10v20l-18 -10q-60 16 -120 0z" fill="#8DA4B5" stroke="#5C7487" stroke-width="2"/><circle cx="${84+i*6}" cy="${y-2}" r="2.5" fill="#1C2430"/>`).join('')}${scatter(6,250,112,22,14,(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#D9453B"/>`)}${scatter(8,160,104,90,20,dot('#3F7F43',2.2))}`)},
+  sopa(){seed=43;return wrap('#EAF1F2',`${bowl(160,84,100,'#E5DCC9','#E9C77A')}${scatter(12,160,82,78,18,(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#EE8A2E"/>`)}${scatter(10,160,82,78,18,(x,y)=>`<rect x="${x}" y="${y}" width="10" height="5" rx="2" fill="#7DBE6A"/>`)}${scatter(5,160,82,70,16,(x,y)=>`<rect x="${x-9}" y="${y-6}" width="18" height="12" rx="5" fill="#FAF6EE" stroke="#E5DCCB" stroke-width="1.5"/>`)}<path d="M130 40q-8 -10 0 -20M160 36q-8 -10 0 -20M190 40q-8 -10 0 -20" fill="none" stroke="#9AA3AE" stroke-width="3" stroke-linecap="round" opacity=".6"/>`)},
+  caballa(){seed=45;return wrap('#E4EEF4',`${shadow(160,156,128)}<rect x="36" y="60" width="248" height="90" rx="16" fill="#D9D3CA"/>${scatter(12,160,106,100,26,(x,y)=>`<rect x="${x}" y="${y}" width="24" height="7" rx="3" fill="${rnd()<.5?'#D9453B':'#5FA046'}" transform="rotate(${Math.round(rnd()*180)} ${x} ${y})"/>`)}${[86,118].map((y,i)=>`<path d="M${80+i*10} ${y}q66 -20 132 0l20 -12v24l-20 -12q-66 20 -132 0z" fill="#6F8FA6" stroke="#3E5A70" stroke-width="2"/>${[0,1,2,3,4].map(j=>`<path d="M${110+i*10+j*18} ${y-10}q6 6 0 12" fill="none" stroke="#2F4A5E" stroke-width="2"/>`).join('')}<circle cx="${94+i*10}" cy="${y-2}" r="3" fill="#1C2430"/>`).join('')}`)},
+  ensalentejas(){seed=47;return wrap('#EEF0E2',`${bowl(160,88,100,'#FFFFFF','#8A5A34')}${scatter(60,160,86,80,20,dot('#6B4423',3))}${scatter(9,160,86,76,18,(x,y)=>`<rect x="${x}" y="${y}" width="10" height="10" rx="2" fill="#D9453B"/>`)}${scatter(7,160,86,76,18,(x,y)=>`<rect x="${x}" y="${y}" width="9" height="7" rx="2" fill="#5FA046"/>`)}${scatter(4,160,86,66,14,(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#FFFFFF"/><circle cx="${x}" cy="${y}" r="3.5" fill="#F5B21F"/>`)}`)},
+  pavo(){seed=49;return wrap('#F3EEE6',`${plate(150,96,126)}<path d="M84 90q30 -24 76 -10q16 10 2 22q-46 14 -78 -2q-10 -4 0 -10z" fill="#E8C08A"/>${[100,120,140].map(x=>`<path d="M${x} 82l10 18" stroke="#C9955A" stroke-width="3"/>`).join('')}${scatter(8,205,96,22,12,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="#B79B7E" stroke="#8D7258" stroke-width="1.5"/>`)}${bowl(262,82,44,'#3E7CB1','#7DBE6A')}${scatter(6,262,82,30,8,(x,y)=>`<rect x="${x}" y="${y}" width="6" height="4" rx="1" fill="${rnd()<.5?'#D9453B':'#EE8A2E'}"/>`)}`)},
+  guisantes(){seed=51;return wrap('#EDF3E4',`${shadow(150,160,110)}<rect x="226" y="84" width="84" height="14" rx="7" fill="#2F3338"/><circle cx="150" cy="90" r="76" fill="#2F3338"/><circle cx="150" cy="89" r="66" fill="#E7D9B8"/>${scatter(70,150,89,58,58,(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#6DAA3E" stroke="#4E8A2C" stroke-width="1"/>`)}${scatter(8,150,89,50,50,(x,y)=>`<rect x="${x}" y="${y}" width="14" height="5" rx="2" fill="#C8545A"/>`)}<ellipse cx="128" cy="78" rx="22" ry="19" fill="#FFFFFF"/><circle cx="130" cy="78" r="9" fill="#F5B21F"/><ellipse cx="174" cy="104" rx="22" ry="19" fill="#FFFFFF"/><circle cx="172" cy="104" r="9" fill="#F5B21F"/>`)},
+  gazpacho(){seed=53;return wrap('#FBEAE2',`${bowl(140,88,92,'#FFFFFF','#E0573F')}<path d="M80 88q60 -12 120 0" fill="none" stroke="#F08A70" stroke-width="4"/>${scatter(8,140,86,56,14,(x,y)=>`<rect x="${x}" y="${y}" width="8" height="7" rx="2" fill="${rnd()<.5?'#FFFFFF':'#F5C842'}"/>`)}${scatter(6,140,86,56,14,(x,y)=>`<rect x="${x}" y="${y}" width="10" height="6" rx="2" fill="#C9A87A"/>`)}<path d="M248 50h40l-6 96h-28z" fill="#F7D8CF" stroke="#E0A595" stroke-width="3"/><path d="M251 80h34l-4 66h-26z" fill="#E0573F"/>${shadow(268,150,26)}`)},
+  brocoli(){seed=55;return wrap('#E9F2E4',`${plate(160,96,128)}${scatter(9,160,92,72,20,(x,y)=>`<rect x="${x-3}" y="${y}" width="6" height="14" rx="3" fill="#8DBA5E"/><circle cx="${x-6}" cy="${y-2}" r="8" fill="#3F7F43"/><circle cx="${x+5}" cy="${y-3}" r="8" fill="#4E9A5B"/><circle cx="${x}" cy="${y-9}" r="8" fill="#3F7F43"/>`)}${scatter(8,160,98,76,18,(x,y)=>`<path d="M${x-9} ${y}a9 9 0 1 1 9 9" fill="none" stroke="#F08A5D" stroke-width="6" stroke-linecap="round"/>`)}`)},
+  hamburguesa(){seed=57;return wrap('#F2EFE4',`${plate(150,98,126)}<ellipse cx="118" cy="92" rx="40" ry="18" fill="#B7834F"/><ellipse cx="118" cy="88" rx="36" ry="14" fill="#CF9C63"/><ellipse cx="186" cy="100" rx="40" ry="18" fill="#B7834F"/><ellipse cx="186" cy="96" rx="36" ry="14" fill="#CF9C63"/>${scatter(10,150,90,70,14,dot('#3F7F43',2))}${bowl(270,84,40,'#3E7CB1','#7DBE6A')}${scatter(6,270,84,26,7,(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#D9453B"/>`)}`)},
+  dorada(){seed=59;return wrap('#E6EEF3',`${shadow(160,156,128)}<rect x="36" y="60" width="248" height="90" rx="16" fill="#D9D3CA"/>${scatter(10,160,108,100,26,(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="${['#9CC46A','#D9453B','#F1E2C4'][Math.floor(rnd()*3)]}"/>`)}<path d="M84 104q76 -52 150 0l28 -22v44l-28 -22q-74 52 -150 0z" fill="#C7CFD6" stroke="#8E9AA5" stroke-width="2"/><path d="M120 96q40 -20 90 0" fill="none" stroke="#E9C64A" stroke-width="4"/><circle cx="104" cy="100" r="4" fill="#1C2430"/>${[62,262].map(x=>`<circle cx="${x}" cy="80" r="9" fill="#F4D03F" stroke="#FFF6C2" stroke-width="3"/>`).join('')}`)},
+  menestra(){seed=61;return wrap('#EEF2E6',`${bowl(160,86,100,'#C0603B','#E8D9A8')}${scatter(14,160,84,80,20,(x,y)=>`<rect x="${x}" y="${y}" width="18" height="5" rx="2.5" fill="#4E9A5B" transform="rotate(${Math.round(rnd()*180)} ${x} ${y})"/>`)}${scatter(16,160,84,80,20,(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#6DAA3E"/>`)}${scatter(10,160,84,80,20,(x,y)=>`<rect x="${x}" y="${y}" width="8" height="8" rx="2" fill="#EE8A2E"/>`)}${scatter(4,160,84,64,14,(x,y)=>`<path d="M${x-10} ${y}a10 10 0 0 1 20 0z" fill="#FFFFFF"/><path d="M${x-5} ${y}a5 5 0 0 1 10 0z" fill="#F5B21F"/>`)}`)},
+  tortilla(){seed=19;return wrap('#F1EEE2',`${plate(130,96,110)}<ellipse cx="130" cy="92" rx="72" ry="30" fill="#F2C552"/><ellipse cx="130" cy="88" rx="66" ry="24" fill="#F7D774"/>${scatter(16,130,88,58,18,(x,y)=>`<rect x="${x}" y="${y}" width="8" height="5" rx="2" fill="#6DAA4E"/>`)}
+   ${bowl(262,86,48,'#3E7CB1','#7DBE6A')}${scatter(5,262,86,34,9,(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#D9453B"/>`)}`)}
+ };
+ const M=[
+  ()=>wrap('#FBE8E6',`<path d="M110 30q40 50 40 78a40 40 0 0 1 -80 0q0 -28 40 -78z" fill="#D9453B"/><path d="M96 104a18 18 0 0 0 12 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+   <circle cx="225" cy="92" r="52" fill="#FFFFFF" stroke="#E7A9A3" stroke-width="4"/><circle cx="232" cy="96" r="14" fill="#F3C4BF"/>${[[190,60],[262,70],[268,120],[195,128],[166,92],[284,96]].map(([x,y])=>`<polygon points="${x},${y-8} ${x+7},${y-4} ${x+7},${y+4} ${x},${y+8} ${x-7},${y+4} ${x-7},${y-4}" fill="#F2A33A"/>`).join('')}`),
+  ()=>wrap('#E8F1E4',`${shadow(160,160,86)}<circle cx="160" cy="90" r="74" fill="#FFFFFF" stroke="#C9CFC4" stroke-width="3"/><path d="M160 26A64 64 0 0 0 160 154Z" fill="#7DBE8A"/><path d="M160 26A64 64 0 0 1 224 90H160Z" fill="#E9B872"/><path d="M224 90A64 64 0 0 1 160 154V90Z" fill="#C9A27E"/><rect x="58" y="40" width="8" height="100" rx="4" fill="#9AA3AE"/><rect x="254" y="40" width="8" height="100" rx="4" fill="#9AA3AE"/><path d="M262 40v34" stroke="#9AA3AE" stroke-width="16" stroke-linecap="round"/>`),
+  ()=>wrap('#E4EFF6',`${shadow(110,156,44)}<path d="M76 40h68l-8 112h-52z" fill="#CFE6F5" stroke="#8BB8D6" stroke-width="3"/><path d="M80 70h60l-6 82h-48z" fill="#7FB9E2" opacity=".7"/>${shadow(225,156,70)}<path d="M160 150v-50q0 -40 65 -40t65 40v50z" fill="#C88D46"/><path d="M175 150v-48q0 -30 50 -30t50 30v48z" fill="#E2B271"/>${[195,225,255].map(x=>`<path d="M${x-8} 84l14 -10" stroke="#B5793A" stroke-width="4" stroke-linecap="round"/>`).join('')}`),
+  ()=>wrap('#EAF3E6',`<circle cx="262" cy="44" r="22" fill="#F5C64A"/><path d="M0 150q90 -50 180 -20t140 -10v60H0z" fill="#9CC78A"/><path d="M40 170q60 -40 140 -40t140 -20" fill="none" stroke="#D9C9A3" stroke-width="16" stroke-linecap="round"/>${[[70,150],[110,138],[150,134],[190,130],[230,124]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y-(i%2)*8}" rx="8" ry="4.5" fill="#6B5A45" transform="rotate(-12 ${x} ${y})"/>`).join('')}`),
+  ()=>wrap('#F1ECF6',`${shadow(160,152,90)}<rect x="74" y="56" width="172" height="96" rx="20" fill="#FFFFFF" stroke="#C7BBD8" stroke-width="3"/><rect x="122" y="70" width="76" height="30" rx="8" fill="#3E3A4A"/><text x="160" y="92" text-anchor="middle" font-size="18" font-weight="700" fill="#9BE3C2" font-family="sans-serif">-5 %</text><ellipse cx="128" cy="126" rx="18" ry="10" fill="#E4DDEE"/><ellipse cx="192" cy="126" rx="18" ry="10" fill="#E4DDEE"/>`),
+  ()=>wrap('#FBEDE6',`<rect x="96" y="30" width="34" height="120" rx="17" fill="#FFFFFF" stroke="#C9BDB5" stroke-width="3"/><rect x="99" y="84" width="28" height="63" rx="14" fill="#C8432E"/><rect x="90" y="24" width="46" height="14" rx="5" fill="#7A8794"/>
+   <g transform="rotate(-30 220 96)"><rect x="170" y="78" width="100" height="38" rx="19" fill="#FFFFFF" stroke="#C9BDB5" stroke-width="3"/><path d="M220 78h31a19 19 0 0 1 0 38h-31z" fill="#3E7CB1"/></g>`),
+  ()=>wrap('#E6F0EF',`<path d="M70 150q-10 -60 10 -100q12 -24 30 -10q12 12 8 50q-2 30 8 60z" fill="#F3C9A8" stroke="#D9A57E" stroke-width="3"/>${[[84,36,8],[100,34,7],[113,40,6],[122,50,5],[128,62,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#F3C9A8" stroke="#D9A57E" stroke-width="2"/>`).join('')}
+   <path d="M170 92q55 -50 110 0q-55 50 -110 0z" fill="#FFFFFF" stroke="#2F5F7A" stroke-width="4"/><circle cx="225" cy="92" r="20" fill="#3E7CB1"/><circle cx="225" cy="92" r="9" fill="#1C2430"/><circle cx="231" cy="86" r="4" fill="#fff"/>`),
+  ()=>wrap('#FFF4E5',`${shadow(150,160,70)}<rect x="92" y="34" width="116" height="128" rx="12" fill="#C9935C"/><rect x="102" y="46" width="96" height="108" rx="6" fill="#FFFFFF"/><rect x="128" y="26" width="44" height="18" rx="6" fill="#7A8794"/>${[70,98,126].map(y=>`<rect x="112" y="${y-8}" width="16" height="16" rx="4" fill="#0F6E6A"/><path d="M115 ${y}l4 4 7 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="136" y="${y-4}" width="52" height="8" rx="4" fill="#DAD5CB"/>`).join('')}
+   <path d="M246 70c-14 -22 -44 -6 -30 18l30 30l30 -30c14 -24 -16 -40 -30 -18z" fill="#E5604A"/>`)
+ ];
+ return {recipe:id=>R[id]?R[id]():'',module:i=>M[i]?M[i]():''};
+})();
+
+{
+const KEY='dm2app.v1';
+let canSave=true, tts=null, speaking=false;
+const fresh=()=>({v:1,name:'',height:null,target:7,start:null,weights:[],hba1c:[],progress:{},goalDays:{},checks:{},plan:['','',''],planDate:'',fs:1,goalPick:{},wPct:5,sex:'',birth:null,act:''});
+function load(){try{const r=localStorage.getItem(KEY);return r?Object.assign(fresh(),JSON.parse(r)):null}catch(e){canSave=false;return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
+let S=load()||fresh();
+let V={view:S.start?'home':'welcome'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{const n=parseFloat(String(s??'').trim().replace(',','.'));return isFinite(n)?n:null};
+const fT=n=>n.toLocaleString('es-ES',{maximumFractionDigits:1});
+const f1=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const toDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dTxt=(s,yr)=>toDate(s).toLocaleDateString('es-ES',yr?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long'});
+const mTxt=s=>toDate(s).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+const daysBetween=(a,b)=>Math.round((toDate(b)-toDate(a))/864e5);
+const addMonths=(s,m)=>{const d=toDate(s);d.setMonth(d.getMonth()+m);return ymd(d)};
+const sortD=a=>a.slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+const W=()=>sortD(S.weights), H=()=>sortD(S.hba1c);
+const startW=()=>S.startWeight??(W()[0]?W()[0].v:null);
+const week=()=>S.start?Math.min(12,Math.floor(daysBetween(S.start,ymd())/7)+1):1;
+const bmi=w=>S.height?w/((S.height/100)**2):null;
+const bmiWord=b=>b<25?'Peso saludable':b<30?'Sobrepeso':'Obesidad';
+const isDone=m=>!!(S.progress[m]&&S.progress[m].done);
+const current=()=>{for(let i=0;i<MODULES.length;i++)if(!isDone(i))return i;return MODULES.length};
+const unlocked=m=>m===0||isDone(m-1);
+const ICON={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ book:'<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+ plate:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 12h8"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+ check:'<path d="M5 12l5 5 9-10"/>', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a1.7 1.7 0 0 0-1.6-1H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9c.2.6.8 1 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ sound:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'
+};
+const ic=(n,s=26,w=2.2)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+const backBtn=(to,label='Volver')=>`<button class="b-ghost" style="align-self:flex-start" data-act="go" data-arg="${to}">${ic('back',22,2.5)}${label}</button>`;
+const speakBtn=txt=>tts?`<button class="b-out" style="align-self:flex-start;min-height:48px;font-size:1rem" data-act="speak" data-arg="${esc(txt)}">${ic('sound',22)}${speaking?'Parar':'Escuchar'}</button>`:'';
+
+/* ---------- vistas ---------- */
+const VIEWS={};
+const ACTS=[["sed","Poca actividad","Casi todo el día sentado; camino poco.",1.2],["lig","Algo activo","Camino o hago tareas de casa 1 a 3 días por semana.",1.375],["mod","Activo","Camino a paso ligero o hago ejercicio 3 a 5 días por semana.",1.55],["alt","Muy activo","Ejercicio o trabajo físico casi todos los días.",1.725]];
+const EQ=[["Pan (blanco o integral)","20 g","una rebanada fina"],["Arroz","40 g cocido","12 g en crudo"],["Pasta","50 g cocida","15 g en crudo"],["Legumbres","50 g cocidas","20 g en crudo"],["Patata","50 g","cocida o asada"],["Fruta: manzana, pera, naranja, kiwi","100 g","media pieza mediana"],["Melón, sandía, fresas","200 g",""],["Plátano, uvas","50 g",""],["Leche","200 ml","un vaso"],["Yogur natural","2 unidades",""],["Verdura o ensalada","1 plato hondo","calabaza, cebolla, zanahoria: 150 a 200 g"]];
+const MEALS=[["Desayuno",.2],["Media mañana",.1],["Comida",.3],["Merienda",.1],["Cena",.3]];
+const half=x=>Math.round(x*2)/2;
+/* v1 nativa educativa: sin cálculo personalizado de raciones */
+function plan(){return null}
+const mealRac=n=>{const p=plan();return p?p.meals.find(m=>m[0]===n)[1]:null};
+VIEWS.portions=()=>`${backBtn('food','Comer bien')}<h1>Raciones de hidratos</h1>
+ <p class="sub">Contar raciones ayuda a repartir los hidratos de carbono a lo largo del día. Cuántas raciones necesitas tú lo decide tu equipo sanitario.</p>
+ <div class="card tint"><p><b>Pregunta en tu centro de salud:</b> ¿cuántas raciones de hidratos me tocan al día y cómo las reparto entre las comidas? Puedes apuntarlo en Mi plan.</p></div>
+ <h2>Equivalencias: 1 ración = 10 g de hidratos</h2>
+ <div class="card"><div class="list">${EQ.map(([f,g,n])=>`<div class="row between" style="align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:8px"><span>${f}${n?`<br><span class="small sub">${n}</span>`:''}</span><b style="white-space:nowrap">${g}</b></div>`).join('')}</div>
+ <p class="small sub">Carne, pescado, huevo, aceite y queso apenas tienen hidratos: no cuentan como raciones, pero sí aportan calorías.</p></div>
+ <div class="card warm"><p class="small"><b>Importante:</b> esta información es educativa y general. No sustituye las indicaciones de tu médico, enfermera o dietista. Si te pones insulina, tus raciones las fija tu equipo sanitario.</p></div>`;
+
+
+const gIdx=m=>(S.goalPick&&S.goalPick[m])||0;
+const goalOf=m=>GOALS[m][gIdx(m)];
+const goalOpts=m=>`<div class="list" role="group" aria-label="Objetivos">${GOALS[m].map((g,i)=>`<button class="opt ${i===gIdx(m)?'ok':''}" aria-pressed="${i===gIdx(m)}" data-act="pickGoal" data-arg="${m}|${i}">${i===gIdx(m)?ic('check',22,3):'<span style="width:22px;flex:none"></span>'}<span>${g[0]}${g[1]?' <span class="small sub">(cada día)</span>':''}</span></button>`).join('')}</div>`;
+const tChips=id=>`<div class="chips" role="group" aria-label="Objetivo de HbA1c" style="margin-top:4px">${[6.5,7,7.5,8].map(v=>`<button class="chip" aria-pressed="${v===S.target}" data-act="setT" data-arg="${v}" data-for="${id}">${fT(v)} %</button>`).join('')}</div>`;
+VIEWS.goals=()=>{const c=Math.min(current(),7);return `${backBtn('home')}<h1>Tu objetivo de esta semana</h1><p class="sub">Módulo ${c+1}: ${MODULES[c].t}. Elige el que mejor te vaya; puedes cambiarlo cuando quieras.</p>${goalOpts(c)}<button class="b-pri wide" data-act="go" data-arg="home">Listo</button>`};
+
+VIEWS.welcome=()=>`
+ <h1>Te damos la bienvenida</h1>
+ <p class="sub" style="font-size:1.1rem">Durante 12 semanas aprenderás, paso a paso, a cuidar tu diabetes. Para empezar, apunta unos datos.</p>
+ ${field('w-name','Tu nombre (si quieres)','','',S.name,'text')}
+ ${field('w-h','Tu altura','cm','Solo se pide una vez.',S.height??'','numeric')}
+ ${field('w-w','Tu peso de hoy','kg','','','decimal')}
+ ${field('w-a','Tu última hemoglobina glicosilada (HbA1c)','%','Viene en tu análisis de sangre. Si no la sabes, déjala en blanco.','','decimal')}
+ <div class="field"><label for="w-ad">Fecha de ese análisis</label><input type="date" id="w-ad" value="${ymd()}" max="${ymd()}"></div>
+ <div class="card tint">${field('w-t','Tu objetivo de HbA1c: menos de','%','Lo habitual es 7 %. Elige el que te haya dado tu médico o enfermera, o escribe otro.',String(S.target).replace('.',','),'decimal')}${tChips('w-t')}</div>
+ <p id="w-err" class="err" role="alert"></p>
+ <button class="b-pri wide" data-act="start">Empezar</button>
+ ${canSave?'':'<p class="small sub">Este navegador no permite guardar datos: lo que apuntes se perderá al cerrar.</p>'}`;
+function field(id,lab,unit,help,val,mode){
+ return `<div class="field"><label for="${id}">${lab}</label><div class="inp"><input type="text" id="${id}" inputmode="${mode}" value="${esc(val)}" autocomplete="off">${unit?`<span class="unit">${unit}</span>`:''}</div>${help?`<span class="small sub">${help}</span>`:''}</div>`;
+}
+
+VIEWS.home=()=>{
+ const c=current(), w=W(), h=H(), lw=w[w.length-1], lh=h[h.length-1];
+ let goal='';
+ if(c<MODULES.length){
+  const M=MODULES[c], G=goalOf(c), days=(S.goalDays[c]||[]), today=days.includes(ymd());
+  if(G[1]){
+   const last7=days.filter(d=>daysBetween(d,ymd())<7).length;
+   goal=`<div class="row"><div class="bar"><i style="width:${Math.round(last7/7*100)}%"></i></div><span>${last7} de 7 días</span></div>
+   <button class="b-white" data-act="goal" ${today?'disabled':''}>${today?'Hoy ya está hecho':'Hoy lo he hecho'}</button>`;
+  }else{
+   const done=(c===0&&gIdx(0)===0)?(S.height&&lw&&lh):days.length>0;
+   goal=done?`<p style="font-weight:700">Hecho. Muy bien.</p>`:`<button class="b-white" data-act="goal">Ya lo he hecho</button>`;
+  }
+  goal=`<div class="card hero"><p class="small" style="font-weight:700">TU OBJETIVO DE ESTA SEMANA</p><p style="font-size:1.3rem;font-weight:700;line-height:1.3">${G[0]}</p>${goal}<button class="b-ghost" style="color:inherit;text-decoration:underline;align-self:flex-start" data-act="go" data-arg="goals">Elegir otro objetivo</button></div>`;
+ }else goal=`<div class="card hero"><p style="font-size:1.3rem;font-weight:700">Has terminado los 8 módulos.</p><p>Sigue apuntando tu peso y tus análisis, y repasa cuando quieras.</p></div>`;
+ const lessonCard=c<MODULES.length?`<button class="item" data-act="open" data-arg="${c}"><div class="dot" style="background:var(--tint);color:var(--priText)">${ic('book')}</div><div><span class="small sub">Sigue aprendiendo · unos 5 minutos</span><b>Módulo ${c+1}: ${MODULES[c].t}</b><span class="small sub">${(S.progress[c]&&S.progress[c].at)?'Continúa donde lo dejaste':'Empieza ahora'}</span></div></button>`:'';
+ const remind=lw&&daysBetween(lw.d,ymd())>=7?`<div class="card warm"><p style="font-weight:700">Toca pesarte esta semana.</p></div>`:'';
+ const wbox=lw?`<div style="font-size:1.6rem;font-weight:700">${f1(lw.v)} kg</div><div class="small" style="color:var(--priText);font-weight:700">${diffTxt(startW(),lw.v)}</div>`:`<div class="sub">Sin apuntar</div>`;
+ const hbox=lh?`<div style="font-size:1.6rem;font-weight:700">${f1(lh.v)} %</div><div class="small" style="color:var(--priText);font-weight:700">${h.length>1?(lh.v<h[h.length-2].v?'Va bajando':lh.v>h[h.length-2].v?'Ha subido':'Igual'):'Objetivo: menos de '+fT(S.target)+' %'}</div>`:`<div class="sub">Sin apuntar</div>`;
+ return `<div class="row between"><div><p class="sub">Semana ${week()} de 12</p><h1>Hola${S.name?', '+esc(S.name):''}</h1></div><button class="b-ghost" aria-label="Ajustes" data-act="go" data-arg="settings">${ic('gear',28,2)}</button></div>
+ ${goal}${remind}${lessonCard}
+ <button class="card" style="text-align:left;color:var(--ink);font-weight:400;font-size:1rem;display:flex;align-items:stretch" data-act="go" data-arg="data"><b style="font-size:1.15rem">Mis datos</b>
+  <div class="grid2"><div style="background:var(--bg);border-radius:12px;padding:12px"><div class="small sub">Peso</div>${wbox}</div><div style="background:var(--bg);border-radius:12px;padding:12px"><div class="small sub">HbA1c</div>${hbox}</div></div></button>
+ <button class="b-acc wide" data-act="add" data-arg="w">${ic('plus',24,2.5)}Apuntar mi peso</button>`;
+};
+const diffTxt=(a,b)=>{const d=a-b;return Math.abs(d)<0.05?'Igual que al empezar':d>0?f1(d)+' kg menos':f1(-d)+' kg más que al empezar'};
+
+VIEWS.add=()=>{
+ const isW=V.kind!=='a', lw=W().slice(-1)[0];
+ const body=isW?`
+  <div class="card" style="align-items:center">
+   <label for="a-v">Tu peso</label>
+   <div class="row"><button class="b-out" style="width:60px;height:60px;border-radius:30px;font-size:2rem;padding:0" aria-label="Restar 100 gramos" data-act="step" data-arg="-0.1">−</button>
+   <input type="text" id="a-v" inputmode="decimal" value="${lw?f1(lw.v):''}" style="width:130px;text-align:center;font-size:2rem;font-weight:700">
+   <button class="b-out" style="width:60px;height:60px;border-radius:30px;font-size:2rem;padding:0" aria-label="Sumar 100 gramos" data-act="step" data-arg="0.1">+</button></div>
+   <span class="sub">kilos</span>
+   <p class="small sub" style="text-align:center">Pésate una vez por semana, a la misma hora y en ayunas.</p></div>`
+ :`<div class="card">${field('a-v','Tu hemoglobina glicosilada (HbA1c)','%','La encontrarás en tu análisis de sangre.','','decimal')}</div>`;
+ return `${backBtn('home')}<h1>¿Qué quieres apuntar?</h1>
+ <div class="seg" role="group" aria-label="Tipo de dato"><button aria-pressed="${isW}" data-act="kind" data-arg="w">Mi peso</button><button aria-pressed="${!isW}" data-act="kind" data-arg="a">Mi análisis</button></div>
+ ${body}
+ <div class="field"><label for="a-d">${isW?'Fecha':'Fecha del análisis'}</label><input type="date" id="a-d" value="${ymd()}" max="${ymd()}"></div>
+ <p id="a-err" class="err" role="alert"></p>
+ <button class="b-pri wide" data-act="saveVal">Guardar</button>`;
+};
+
+function chart(pts,goal,goalLbl,unit){
+ if(pts.length===0)return '';
+ const Wd=340,Ht=210,L=40,R=10,T=26,B=30, vals=pts.map(p=>p.v).concat(goal);
+ let lo=Math.floor(Math.min(...vals)-0.5), hi=Math.ceil(Math.max(...vals)+0.5);
+ const n=pts.length, pw=Wd-L-R, ph=Ht-T-B;
+ const X=i=>L+(n>1?pw*i/(n-1):pw/2), Y=v=>T+ph*(hi-v)/(hi-lo);
+ const step=Math.max(1,Math.ceil((hi-lo)/4)); let g='';
+ for(let t=lo;t<=hi;t+=step)g+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(t)+5}" text-anchor="end" font-size="13" fill="var(--soft)">${t}</text>`;
+ g+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><text x="${Wd-R}" y="${Y(goal)-7}" text-anchor="end" font-size="13" font-weight="700" fill="var(--acc)">${goalLbl}</text>`;
+ if(n>1)g+=`<polyline points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round"/>`;
+ pts.forEach((p,i)=>g+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${i===n-1?6:4}" fill="var(--pri)" stroke="var(--card)" stroke-width="2"/>`);
+ const lab=i=>toDate(pts[i].d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+ g+=`<text x="${X(0)}" y="${Ht-8}" text-anchor="${n>1?'start':'middle'}" font-size="13" fill="var(--soft)">${lab(0)}</text>`;
+ if(n>1)g+=`<text x="${X(n-1)}" y="${Ht-8}" text-anchor="end" font-size="13" fill="var(--soft)">${lab(n-1)}</text>`;
+ const desc=pts.map(p=>dTxt(p.d,1)+': '+f1(p.v)+' '+unit).join('; ');
+ return `<div class="card chart"><b>Cómo ha ido</b><svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="${esc(desc)}">${g}</svg></div>`;
+}
+function entries(arr,kind,unit){
+ return `<div class="card"><b>Lo que has apuntado</b><div class="list">${arr.slice().reverse().map(p=>`<div class="row between"><span>${dTxt(p.d,1)}</span><span class="row"><b>${f1(p.v)} ${unit}</b><button class="b-ghost" aria-label="Borrar el dato del ${dTxt(p.d,1)}" data-act="askDel" data-arg="${kind}|${p.id}">${ic('trash',22,2)}</button></span></div>`).join('')}</div></div>`;
+}
+VIEWS.data=()=>{
+ const tab=V.tab||'w', w=W(), h=H();
+ let body='';
+ if(tab==='w'){
+  if(!w.length)body=`<div class="card"><p>Aún no has apuntado tu peso.</p></div>`;
+  else{const l=w[w.length-1], b=bmi(l.v), pct=S.wPct||5, meta=startW()*(1-pct/100), falta=l.v-meta;
+   body=`<div class="card"><div class="row" style="align-items:baseline"><span class="big">${f1(l.v)} kg</span><span class="sub">${dTxt(l.d)}</span></div>
+   <b style="color:var(--priText);font-size:1.1rem">${diffTxt(startW(),l.v)}</b>
+   ${b?`<div class="row" style="flex-wrap:wrap;gap:8px"><span>IMC ${f1(b)}</span><span class="pill">${bmiWord(b)}</span><span>Cada kilo cuenta.</span></div>`:''}</div>
+   ${chart(w,+meta.toFixed(1),'Meta '+pct+' %: '+f1(meta)+' kg','kg')}
+   <div class="card tint"><p style="font-weight:700">${falta<=0?'Has llegado a tu meta del '+pct+' %. ¡Enhorabuena! Puedes elegir una meta mayor.':'Te quedan '+f1(falta)+' kg para tu meta ('+pct+' %).'}</p>
+   <p class="small">Elige tu meta de peso. Perder un 5 a 7 % ya mejora el azúcar; si tu equipo te lo propone, puedes ir a más.</p>
+   <div class="chips" role="group" aria-label="Meta de peso">${[5,7,10,15].map(p=>`<button class="chip" aria-pressed="${p===pct}" data-act="wPct" data-arg="${p}">${p} % · ${f1(startW()*p/100)} kg</button>`).join('')}</div></div>
+   ${entries(w,'w','kg')}`;}
+ }else if(tab==='a'){
+  if(!h.length)body=`<div class="card"><p>Aún no has apuntado ninguna HbA1c.</p></div>`;
+  else{const l=h[h.length-1];
+   body=`<div class="card"><div class="row" style="align-items:baseline;flex-wrap:wrap"><span class="big">${f1(l.v)} %</span><span class="sub">análisis del ${dTxt(l.d)}</span></div><p>${hbMsg(l.v,h.length>1?h[h.length-2].v:null)}</p></div>
+   ${chart(h,S.target,'Tu objetivo: '+fT(S.target)+' %','%')}
+   <div class="card tint"><p>Próximo análisis: hacia ${mTxt(addMonths(l.d,3))}, o cuando te indique tu equipo.</p></div>
+   ${entries(h,'a','%')}`;}
+ }else if(tab==='r'){
+  body=`<p class="sub">Apunta cuándo fue tu última revisión. Las fechas siguientes son orientativas: tu equipo puede indicarte otras.</p>`+CHECKS.map(([k,t,m])=>{const d=S.checks[k];const next=d?addMonths(d,m):null;const due=next&&next<=ymd();
+   return `<div class="card"><label for="c-${k}">${t}</label><input type="date" id="c-${k}" value="${d||''}" max="${ymd()}" data-chg="check" data-arg="${k}">
+   <span class="${due?'pill':'small sub'}">${!d?'Sin fecha apuntada':due?'Ya toca pedir cita':'Próxima: hacia '+mTxt(next)}</span></div>`}).join('');
+ }else{
+  body=`<p class="sub">Tres compromisos que quieres mantener y una fecha para revisarlos con tu enfermera.</p>
+  ${[0,1,2].map(i=>`<div class="field"><label for="p-${i}">Compromiso ${i+1}</label><textarea id="p-${i}" rows="2">${esc(S.plan[i])}</textarea></div>`).join('')}
+  <div class="field"><label for="p-d">Fecha de revisión</label><input type="date" id="p-d" value="${S.planDate||''}"></div>
+  <button class="b-pri wide" data-act="savePlan">Guardar mi plan</button>
+  <div class="card"><b style="font-size:1.1rem">Ideas de compromisos</b><p class="small sub">Toca una para añadirla a tu plan. Después puedes cambiar las palabras a tu gusto.</p>
+  ${['Moverme','Comer','Beber','Cuidarme'].map(g=>`<p class="small" style="font-weight:700;color:var(--soft);margin-top:4px">${g.toUpperCase()}</p><div class="list">${PLEDGES.map((p,i)=>p[0]===g?`<button class="opt" data-act="pledge" data-arg="${i}">${ic('plus',22,2.5)}${p[1]}</button>`:'').join('')}</div>`).join('')}</div>`;
+ }
+ return `<h1>Mis datos</h1>
+ <div class="seg" style="--n:4" role="group" aria-label="Qué ver">${[['w','Peso'],['a','HbA1c'],['r','Revisiones'],['p','Mi plan']].map(([k,t])=>`<button aria-pressed="${tab===k}" data-act="tab" data-arg="${k}">${t}</button>`).join('')}</div>
+ ${body}
+ ${tab==='w'||tab==='a'?`<button class="b-acc wide" data-act="add" data-arg="${tab}">${ic('plus',24,2.5)}Apuntar un dato nuevo</button>`:''}`;
+};
+function hbMsg(v,prev){
+ if(v<S.target)return 'Estás por debajo del objetivo que apuntaste.';
+ return 'Comenta tus resultados con tu equipo sanitario en tu próxima visita.';
+}
+
+VIEWS.learn=()=>{
+ const done=MODULES.filter((_,i)=>isDone(i)).length, c=current();
+ return `<h1>Aprender</h1><div class="row"><div class="bar"><i style="width:${done/8*100}%"></i></div><span>${done} de 8 hechos</span></div>
+ <div class="list">${MODULES.map((M,i)=>{
+  if(isDone(i))return `<button class="item" data-act="open" data-arg="${i}"><div class="dot" style="background:var(--pri);color:var(--priInk)">${ic('check',22,3)}</div><div><b>${i+1}. ${M.t}</b><span class="small" style="color:var(--priText)">Hecho · repasar</span></div></button>`;
+  if(i===c)return `<button class="item now" data-act="open" data-arg="${i}"><div class="dot" style="background:var(--card);border:3px solid var(--pri);color:var(--priText)">${i+1}</div><div><b>${M.t}</b><span class="small" style="color:var(--priText);font-weight:700">Ahora · ${M.q}</span></div></button>`;
+  return `<div class="item lock"><div class="dot" style="background:var(--card);color:var(--soft)">${ic('lock',20)}</div><div><b style="color:var(--soft)">${i+1}. ${M.t}</b><span class="small sub">Se abre al terminar el ${i}</span></div></div>`;
+ }).join('')}</div>`;
+};
+
+const steps=m=>{const M=MODULES[m];return M.screens.map(s=>({k:'s',t:s[0],x:s[1]})).concat([{k:'key'}],M.quiz.map((q,i)=>({k:'q',i})),[{k:'end'}])};
+VIEWS.lesson=()=>{
+ const m=V.m, M=MODULES[m], st=steps(m), i=V.i, s=st[i], N=st.length;
+ let body='', canNext=true, nextLbl='Siguiente';
+ if(s.k==='s')body=`<div class="ph" style="height:170px;overflow:hidden">${ILL.module(m)}</div><h1>${s.t}</h1><p style="font-size:1.2rem;line-height:1.5">${s.x}</p>${speakBtn(s.t+'. '+s.x)}`;
+ else if(s.k==='key')body=`<p class="sub">Para recordar</p><div class="card hero" style="padding:24px"><p style="font-size:1.5rem;font-weight:700;line-height:1.3">«${M.key}»</p></div><p>Ahora, tres preguntas cortas para comprobar lo aprendido. No pasa nada si fallas.</p>`;
+ else if(s.k==='q'){const [q,opts,ok]=M.quiz[s.i], a=V.ans[s.i];
+  canNext=a!=null;
+  body=`<p class="sub">Pregunta ${s.i+1} de 3</p><h1>${q}</h1><div class="list">${opts.map((o,j)=>`<button class="opt ${a!=null?(j===ok?'ok':j===a?'no':''):''}" data-act="answer" data-arg="${j}" ${a!=null?'disabled':''}>${o}</button>`).join('')}</div>
+  ${a!=null?`<p role="status" style="font-weight:700;font-size:1.1rem">${a===ok?'¡Correcto!':'La respuesta correcta es: '+opts[ok]}</p>`:''}`;}
+ else{const sc=M.quiz.reduce((t,q,j)=>t+(V.ans[j]===q[2]?1:0),0);
+  body=`<h1>Módulo ${m+1} terminado</h1><div class="card tint"><p style="font-size:1.2rem">Has acertado <b>${sc} de 3</b>.</p><p>${sc===3?'¡Perfecto!':'Puedes repasar este módulo cuando quieras.'}</p></div>
+  <div class="card"><p style="font-weight:700;font-size:1.1rem">Elige tu objetivo para las próximas semanas</p>${goalOpts(m)}</div>${m===7?`<button class="b-out wide" data-act="planGo">Escribir mi plan personal</button>`:''}`;
+  nextLbl=m<7?'Ir al módulo '+(m+2):'Volver a Aprender';}
+ return `<div class="row between"><button class="b-ghost" aria-label="Cerrar la lección" data-act="go" data-arg="learn">${ic('x',28,2.5)}</button><span class="sub">Pantalla ${i+1} de ${N}</span><button class="b-out" style="min-height:48px;padding:0 12px" aria-label="Cambiar el tamaño de la letra" data-act="fs">A+</button></div>
+ <div class="bar" style="flex:none;height:8px"><i style="width:${(i+1)/N*100}%"></i></div>
+ <p class="small sub">Módulo ${m+1} · ${M.t}</p>${body}
+ <div class="grid2" style="margin-top:auto">${i>0&&s.k!=='end'?`<button class="b-out" data-act="prev">Anterior</button>`:'<span></span>'}<button class="b-pri" data-act="next" ${canNext?'':'disabled'}>${nextLbl}</button></div>`;
+};
+
+const PLATE=`<svg role="img" aria-label="Plato dividido: mitad verduras, un cuarto proteína y un cuarto hidratos integrales" width="100" height="100" viewBox="0 0 100 100" style="flex:none"><circle cx="50" cy="50" r="48" fill="var(--card)" stroke="#9AA3AE" stroke-width="2"/><path d="M50 8A42 42 0 0 0 50 92Z" fill="#7DBE8A"/><path d="M50 8A42 42 0 0 1 92 50H50Z" fill="#E9B872"/><path d="M92 50A42 42 0 0 1 50 92V50Z" fill="#C9A27E"/></svg>`;
+const meal=x=>{const r=RECIPES.find(r=>r.id===x);return r?`<button class="b-ghost" style="justify-content:flex-start;text-align:left;padding:0;min-height:44px;text-decoration:underline" data-act="recipe" data-arg="${r.id}">${r.t}</button>`:`<span style="font-size:1rem;font-weight:400;color:var(--ink)">${x}</span>`};
+VIEWS.food=()=>{
+ const wk=V.week??0, d=V.day??((new Date().getDay()+6)%7), f=V.filter||'Comidas', D=MENU[wk*7+d];
+ return `<h1>Comer bien</h1>
+ <div class="card row">${PLATE}<div><b style="font-size:1.15rem">Mi plato</b><p class="small">La mitad, verduras. Un cuarto, proteína. Un cuarto, hidratos integrales. Aceite de oliva para aliñar y agua para beber.</p></div></div>
+ <button class="item" data-act="go" data-arg="portions"><div class="dot" style="background:var(--tint);color:var(--priText)">${ic('chart',24,2)}</div><div><b>Raciones de hidratos</b><span class="small sub">Qué es una ración y sus equivalencias</span></div></button>
+ <h2>Menú de ejemplo de 2 semanas</h2>
+ <div class="seg" role="group" aria-label="Semana del menú"><button aria-pressed="${wk===0}" data-act="week" data-arg="0">Semana 1</button><button aria-pressed="${wk===1}" data-act="week" data-arg="1">Semana 2</button></div>
+ <div class="days" role="group" aria-label="Día de la semana">${MENU.slice(wk*7,wk*7+7).map((x,i)=>`<button class="chip" aria-pressed="${i===d}" data-act="day" data-arg="${i}">${x[0]}</button>`).join('')}</div>
+ <div class="card">${['Desayuno','Comida','Cena'].map((t,i)=>`<div class="meal"><span>${t.toUpperCase()}</span>${meal(D[i+1])}</div>`).join('')}</div>
+ <p class="small sub">Las dos semanas no repiten ninguna comida ni cena. Después, vuelve a empezar por la semana 1.</p>
+ <h2>Recetas</h2>
+ <div class="chips" role="group" aria-label="Tipo de receta">${['Desayunos','Comidas','Cenas'].map(x=>`<button class="chip" aria-pressed="${x===f}" data-act="filter" data-arg="${x}">${x}</button>`).join('')}</div>
+ <div class="list">${RECIPES.filter(r=>r.m===f).map(r=>`<button class="item" data-act="recipe" data-arg="${r.id}"><div style="width:84px;height:58px;flex:none;border-radius:10px;overflow:hidden">${ILL.recipe(r.id)}</div><div><b>${r.t}</b><span class="small sub">${r.min} minutos · ${r.r} ${r.r>1?'raciones':'ración'}</span></div></button>`).join('')}</div>
+ <p class="small sub">Menús y recetas de ejemplo, basados en la dieta mediterránea. Las cantidades dependen de cada persona: consulta con tu enfermera.</p>`;
+};
+VIEWS.recipe=()=>{
+ const r=RECIPES.find(x=>x.id===V.id);
+ if(V.cook!=null){const k=V.cook, n=r.steps.length;
+  return `<button class="b-ghost" style="align-self:flex-start" data-act="cookEnd">${ic('x',24,2.5)}Salir del paso a paso</button>
+  <p class="sub">${r.t}</p><div class="bar" style="flex:none;height:8px"><i style="width:${(k+1)/n*100}%"></i></div><p class="sub">Paso ${k+1} de ${n}</p>
+  <p style="font-size:1.6rem;line-height:1.4;font-weight:700">${r.steps[k]}</p>${speakBtn('Paso '+(k+1)+'. '+r.steps[k])}
+  <div class="grid2" style="margin-top:auto">${k>0?`<button class="b-out" data-act="cookStep" data-arg="-1">Anterior</button>`:'<span></span>'}<button class="b-pri" data-act="${k<n-1?'cookStep':'cookEnd'}" data-arg="1">${k<n-1?'Siguiente':'¡Listo!'}</button></div>`;}
+ return `${backBtn('food','Comer bien')}
+ <div class="ph" style="height:180px;overflow:hidden">${ILL.recipe(r.id)}</div>
+ <h1>${r.t}</h1>
+ <div class="chips"><span class="pill" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">${r.min} minutos</span><span class="pill" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">${r.r} ${r.r>1?'raciones':'ración'}</span></div>
+ <div class="card tint"><p><b>Por qué te ayuda:</b> ${r.why}</p></div>
+ <button class="card" style="text-align:left;color:var(--ink);font-weight:400;font-size:1rem;display:flex;align-items:stretch" data-act="go" data-arg="portions"><b>Tu ración</b><span>Sírvete la cantidad de hidratos que te haya indicado tu equipo sanitario, no la de la receta.</span><span class="small" style="color:var(--priText);font-weight:700">Ver equivalencias</span></button>
+ <h2>Ingredientes</h2><ul class="ing">${r.ing.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <h2>Cómo se hace</h2><ol class="ing">${r.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+ <button class="b-pri wide" data-act="cook">Cocinar paso a paso</button>`;
+};
+VIEWS.settings=()=>`${backBtn('home')}<h1>Ajustes</h1>
+ <div class="field"><span style="font-weight:700;font-size:1.05rem">Tamaño de la letra</span><div class="seg" style="--n:3" role="group" aria-label="Tamaño de la letra">${[[1,'Normal'],[1.15,'Grande'],[1.3,'Muy grande']].map(([v,t])=>`<button aria-pressed="${S.fs===v}" data-act="setFs" data-arg="${v}">${t}</button>`).join('')}</div></div>
+ ${field('s-name','Tu nombre','',  '',S.name,'text')}
+ ${field('s-h','Tu altura','cm','',S.height??'','numeric')}
+ ${field('s-t','Tu objetivo de HbA1c: menos de','%','El que te haya dado tu médico o enfermera.',String(S.target).replace('.',','),'decimal')}${tChips('s-t')}
+ <p id="s-err" class="err" role="alert"></p>
+ <button class="b-pri wide" data-act="saveSet">Guardar cambios</button>
+ <div class="card"><b>Tus datos</b><p class="small">Se guardan solo en este navegador. No se envían a nadie. Si borras los datos del navegador o cambias de móvil, se pierden.</p>
+ <button class="b-out" data-act="askReset">Borrar todos mis datos</button></div>
+ <p class="small sub">Ilustraciones: dibujadas para esta app, sin derechos de autor de terceros. Se pueden usar y modificar libremente.</p>`;
+
+/* ---------- acciones ---------- */
+const go=v=>{V={view:v};render(true)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const toast=t=>{const e=$('toast');e.innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>e.innerHTML='',3500)};
+const modal=(title,text,okLbl,act,arg)=>{$('modal').innerHTML=`<div class="modal" data-act="closeModal"><div class="card" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-stop="1"><h2>${esc(title)}</h2><p>${text}</p><div class="grid2">${act==='closeModal'?'<span></span>':'<button class="b-out" data-act="closeModal">Cancelar</button>'}<button class="b-acc" data-act="${act}" data-arg="${esc(arg||'')}">${okLbl}</button></div></div></div>`;$('modal').querySelector('.modal button').focus()};
+const RANGE={h:[120,220],w:[30,250],a:[4,20],t:[5,10]};
+const chk=(v,k)=>v!=null&&v>=RANGE[k][0]&&v<=RANGE[k][1];
+const ACT={
+ go:a=>go(a),
+ start(){const h=num($('w-h').value),w=num($('w-w').value),aT=$('w-a').value.trim(),a=num(aT),t=num($('w-t').value),e=$('w-err');
+  if(!chk(h,'h'))return e.textContent='Revisa tu altura: escríbela en centímetros, por ejemplo 165.';
+  if(!chk(w,'w'))return e.textContent='Revisa tu peso: escríbelo en kilos, por ejemplo 82,5.';
+  if(aT&&!chk(a,'a'))return e.textContent='Revisa la HbA1c: suele ser un número entre 5 y 12, por ejemplo 7,8.';
+  if(!chk(t,'t'))return e.textContent='Revisa el objetivo de HbA1c: suele ser 7.';
+  Object.assign(S,{startWeight:w,name:$('w-name').value.trim().slice(0,40),height:h,target:t,start:ymd()});
+  S.weights.push({id:uid(),d:ymd(),v:w}); if(aT)S.hba1c.push({id:uid(),d:$('w-ad').value||ymd(),v:a});
+  save();go('home');toast('Datos guardados');},
+ goal(){const c=current();(S.goalDays[c]=S.goalDays[c]||[]);if(!S.goalDays[c].includes(ymd()))S.goalDays[c].push(ymd());save();render();toast('¡Muy bien!');},
+ open(a){const m=+a;if(!unlocked(m))return;const p=S.progress[m];V={view:'lesson',m,i:p&&!p.done&&p.at?Math.min(p.at,steps(m).length-1):0,ans:[]};
+  if(V.i>MODULES[m].screens.length)V.i=MODULES[m].screens.length;render(true)},
+ next(){const st=steps(V.m);if(st[V.i].k==='end'){if(V.m<7&&isDone(V.m)){ACT.open(V.m+1)}else go('learn');return}
+  V.i++;if(st[V.i].k==='end'){const sc=MODULES[V.m].quiz.reduce((t,q,j)=>t+(V.ans[j]===q[2]?1:0),0);S.progress[V.m]={done:true,score:sc,d:ymd()};}
+  else if(!isDone(V.m))S.progress[V.m]={done:false,at:Math.min(V.i,MODULES[V.m].screens.length)};
+  save();render(true)},
+ prev(){V.i--;render(true)},
+ answer(a){const s=steps(V.m)[V.i];V.ans[s.i]=+a;render()},
+ fs(){S.fs=S.fs>=1.3?1:S.fs>=1.15?1.3:1.15;save();applyFs();render()},
+ setFs(a){S.fs=+a;save();applyFs();render()},
+ add(a){V={view:'add',kind:a==='a'?'a':'w'};render(true)},
+ kind(a){V.kind=a;render()},
+ step(a){const i=$('a-v'),v=num(i.value)??(W().slice(-1)[0]?.v||70);i.value=f1(Math.round((v+ +a)*10)/10)},
+ saveVal(){const isW=V.kind!=='a',v=num($('a-v').value),d=$('a-d').value||ymd(),e=$('a-err');
+  if(!chk(v,isW?'w':'a'))return e.textContent=isW?'Revisa el peso: escríbelo en kilos, por ejemplo 82,5.':'Revisa la HbA1c: suele ser un número entre 5 y 12, por ejemplo 7,8.';
+  if(d>ymd())return e.textContent='La fecha no puede ser futura.';
+  const arr=isW?S.weights:S.hba1c,ex=arr.find(x=>x.d===d);if(ex)ex.v=v;else arr.push({id:uid(),d,v});save();
+  let msg;
+  if(isW){const w=W(),first=startW(),last=w[w.length-1].v,pct=S.wPct||5,meta=first*(1-pct/100),b=bmi(last);
+   msg=(first-last>=0.05?`Llevas ${f1(first-last)} kg menos desde que empezaste.`:last-first>=0.05?'Has subido un poco. Sin agobios: cada semana es una nueva oportunidad.':'Sigues igual que al empezar. Cada paso cuenta.')+
+   (b?` Tu IMC es ${f1(b)}: ${bmiWord(b).toLowerCase()}.`:'')+(last<=meta?` ¡Has llegado a tu meta del ${pct} %!`:` Te quedan ${f1(last-meta)} kg para tu meta (${pct} %).`);}
+  else{const h=H(),i=h.findIndex(x=>x.d===d);msg=hbMsg(v,i>0?h[i-1].v:null);}
+  V={view:'data',tab:isW?'w':'a'};render(true);modal('Guardado',esc(msg),'Vale','closeModal');},
+ tab(a){V.tab=a;render()},
+ askDel(a){const [k,id]=a.split('|');modal('¿Borrar este dato?','Se quitará de tu lista y de la gráfica.','Borrar','del',a)},
+ del(a){const [k,id]=a.split('|');const key=k==='w'?'weights':'hba1c';S[key]=S[key].filter(x=>x.id!==id);save();$('modal').innerHTML='';render();toast('Dato borrado')},
+ closeModal(){$('modal').innerHTML=''},
+ savePlan(){S.plan=[0,1,2].map(i=>$('p-'+i).value.slice(0,300));S.planDate=$('p-d').value;const c=7;if(S.plan.some(x=>x.trim())){(S.goalDays[c]=S.goalDays[c]||[]).push(ymd())}save();toast('Plan guardado')},
+ pledge(x){const t=PLEDGES[+x][1];S.plan=[0,1,2].map(i=>$('p-'+i).value.slice(0,300));S.planDate=$('p-d').value;
+  if(S.plan.some(p=>p.trim()===t))return toast('Ese compromiso ya está en tu plan');
+  const i=S.plan.findIndex(p=>!p.trim());if(i<0)return toast('Ya tienes 3 compromisos. Borra uno para cambiarlo.');
+  S.plan[i]=t;save();render();const el=$('p-'+i);if(el){el.focus();el.scrollIntoView({block:'center'})}toast('Añadido como compromiso '+(i+1))},
+ wPct(a){S.wPct=+a;save();render();toast('Meta de peso: '+a+' %')},
+ pickGoal(a){const [m,i]=a.split('|').map(Number);S.goalPick[m]=i;save();render();toast('Objetivo elegido')},
+ setT(a,b){const inp=$(b.dataset.for);if(inp)inp.value=a.replace('.',',');b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))},
+ setP(x){const [k,v]=x.split('|');S[k]=v;save();render()},
+ planGo(){V={view:'data',tab:'p'};render(true)},
+ day(a){V.day=+a;render()}, week(a){V.week=+a;render()}, filter(a){V.filter=a;render()},
+ recipe(a){V={view:'recipe',id:a};render(true)},
+ cook(){V.cook=0;render(true)}, cookStep(a){V.cook+= +a;render()}, cookEnd(){V.cook=null;render(true)},
+ saveSet(){const h=num($('s-h').value),t=num($('s-t').value),e=$('s-err');
+  if(!chk(h,'h'))return e.textContent='Revisa tu altura, en centímetros.';if(!chk(t,'t'))return e.textContent='Revisa el objetivo de HbA1c.';
+  S.name=$('s-name').value.trim().slice(0,40);S.height=h;S.target=t;save();toast('Cambios guardados');go('home')},
+ askReset(){modal('¿Borrar todos tus datos?','Se borrarán tu peso, tus análisis y tu avance. No se puede deshacer.','Borrar todo','reset')},
+ reset(){const fs=S.fs;S=fresh();S.fs=fs;save();$('modal').innerHTML='';go('welcome')},
+ speak(a){if(!tts)return;if(speaking){try{tts.stop()}catch(e){}return}
+  tts.speak(a).catch(()=>toast('No se ha podido leer en voz alta. Revisa la voz en español en los ajustes del móvil.'))}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+ if(b.dataset.act==='closeModal'&&e.target.closest('[data-stop]')&&!e.target.closest('button'))return;
+ e.preventDefault();const f=ACT[b.dataset.act];if(f)f(b.dataset.arg??'',b)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.chg==='birth'){const y=parseInt(t.value,10),now=new Date().getFullYear();if(y>=now-110&&y<=now-18){S.birth=y;save();render()}else{toast('Escribe un año de nacimiento válido, por ejemplo 1962')}return}if(t.dataset.chg==='check'){if(t.value&&t.value<=ymd())S.checks[t.dataset.arg]=t.value;else delete S.checks[t.dataset.arg];save();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').innerHTML)$('modal').innerHTML=''});
+
+const NAV=[['home','Inicio','home'],['learn','Aprender','book'],['data','Mis datos','chart'],['food','Comer bien','plate']];
+const TABOF={portions:'food',goals:'home',home:'home',settings:'home',add:'data',data:'data',learn:'learn',lesson:'learn',food:'food',recipe:'food'};
+function applyFs(){document.documentElement.style.setProperty('--fs',S.fs)}
+function render(top){
+ $('main').innerHTML=VIEWS[V.view]();
+ const t=TABOF[V.view];
+ $('nav').parentElement.style.display=(V.view==='welcome'||V.view==='lesson'||(V.view==='recipe'&&V.cook!=null))?'none':'';
+ $('nav').innerHTML=NAV.map(([v,l,i])=>`<button ${t===v?'aria-current="page"':''} data-act="go" data-arg="${v}">${ic(i,28,t===v?2.4:2)}${l}</button>`).join('');
+ if(top){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+}
+applyFs();render();
+/* Voz del sistema en la app nativa */
+(function(){
+ const C=window.Capacitor, P=C&&C.Plugins;
+ if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.TextToSpeech){
+  const T=P.TextToSpeech;
+  const set=v=>{if(speaking!==v){speaking=v;render()}};
+  tts={speak:(text)=>{set(true);return T.speak({text,lang:'es-ES',rate:0.9,pitch:1,volume:1,category:'playback'}).then(()=>set(false),e=>{set(false);throw e})},
+       stop:()=>T.stop().finally(()=>set(false))};
+  render();
+ }else if('speechSynthesis' in window){
+  tts={speak:(text)=>new Promise((res,rej)=>{const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=0.9;u.onstart=()=>{speaking=true;render()};u.onend=()=>{speaking=false;render();res()};u.onerror=e=>{speaking=false;render();e.error==='interrupted'||e.error==='canceled'?res():rej(e)};speechSynthesis.speak(u)}),
+       stop:()=>{speechSynthesis.cancel();speaking=false;render()}};
+  render();
+ }
+ if(C&&P&&P.App){
+  P.App.addListener('backButton',()=>{
+   if($('modal').innerHTML){$('modal').innerHTML='';return}
+   if(speaking&&tts){try{tts.stop()}catch(e){}}
+   if(V.view==='recipe'&&V.cook!=null){V.cook=null;render(true);return}
+   const sub={portions:'food',recipe:'food',lesson:'learn',goals:'home',settings:'home',add:'data'};
+   if(sub[V.view])return go(sub[V.view]);
+   if(V.view!=='home'&&V.view!=='welcome')return go('home');
+   P.App.exitApp();
+  });
+ }
+})();
+}
+
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>

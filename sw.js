@@ -1,5 +1,5 @@
 // Service worker: guarda la app para usarla sin internet. Cambia VERSION en cada publicación.
-const VERSION = '202612101602';
+const VERSION = '202612101918';
 const CACHE = 'midiabetes-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2'];

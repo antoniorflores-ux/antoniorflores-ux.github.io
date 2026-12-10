@@ -81,6 +81,26 @@ ul.ing{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
 .days button{flex:none;min-height:48px;padding:0 14px;font-size:1rem}
 .meal{display:flex;flex-direction:column;gap:2px}.meal span{font-size:.85rem;font-weight:700;color:var(--soft)}
 @media(prefers-reduced-motion:no-preference){main{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.trail{list-style:none;margin:0;padding:0}
+.trail li{position:relative;padding-left:60px;padding-bottom:12px}
+.trail li::before{content:'';position:absolute;left:20px;top:0;bottom:0;width:5px;border-radius:3px;background:var(--mute)}
+.trail li:first-child::before{top:50%}.trail li:last-child::before{bottom:50%}
+.trail li.done::before{background:var(--pri)}
+.pin{position:absolute;left:0;top:calc(50% - 6px);transform:translateY(-50%);width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-weight:700;z-index:1;background:var(--card);border:3px solid var(--line);color:var(--soft)}
+.done .pin{background:var(--pri);border-color:var(--pri);color:var(--priInk)}
+.now .pin{border-color:var(--pri);color:var(--priText);background:var(--card)}
+.trail li.view .pin{width:38px;height:38px;left:4px;border-radius:10px;transform:translateY(-50%) rotate(45deg)}
+.trail li.view .pin svg{transform:rotate(-45deg)}
+.trail li.view.done .pin{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.trail .item{min-height:64px}
+.trail li.view .item{background:var(--warm);border-color:transparent;color:var(--warmInk)}
+.trail li.view.lock .item{background:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.now .pin{animation:pulse 1.8s ease-out infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}}
+.medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.medal{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.medal.off{background:var(--mute);border-color:transparent;color:var(--soft)}
+.medal b{font-size:.95rem;line-height:1.2}
+.medal span{font-size:.8rem;line-height:1.25;color:var(--soft)}
 </style>
 <style>main{padding-top:calc(24px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))}nav{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}</style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -105,18 +125,20 @@ const MODULES = [
    ["Se puede controlar","Con buena alimentación, movimiento y, si hace falta, medicación, la diabetes se puede controlar. Algunas personas que pierden bastante peso consiguen que la diabetes entre en remisión."],
    ["Tu primer paso","Apunta en la app tu peso, tu altura y tu última hemoglobina glicosilada (HbA1c). Así podrás ver cómo mejoras semana a semana."]],
   key:"Lo que haga en los próximos meses cuenta mucho para mi salud futura.",
-  quiz:[["En la diabetes tipo 2, el azúcar…",["Se queda en la sangre en vez de entrar en las células","Desaparece del cuerpo","Solo está en los dulces"],0],
-        ["¿Es culpa mía tener diabetes?",["Sí, siempre","No, influyen la herencia, la edad y otros factores","Solo si como dulces"],1],
-        ["¿Se puede controlar la diabetes tipo 2?",["No, nunca","Sí, con alimentación, movimiento y tratamiento","Solo con insulina"],1]]},
+  quiz:[
+   ["En la diabetes tipo 2, ¿qué pasa con el azúcar de la comida?",["No entra bien en las células y se queda en la sangre","El cuerpo deja de necesitarlo","Se elimina todo por la orina"],0,"El azúcar es la energía del cuerpo. En la diabetes tipo 2 no entra bien en las células y se acumula en la sangre."],
+   ["¿Por qué aparece la diabetes tipo 2?",["Por culpa de lo que he comido","Influyen la herencia, el peso, moverse poco y la edad","Solo por la herencia"],1,"No es culpa tuya. Influyen varias cosas; lo importante es lo que haces desde hoy."],
+   ["¿Se puede controlar la diabetes tipo 2?",["No, siempre empeora","Sí, con alimentación, movimiento y, si hace falta, medicación","Solo con insulina"],1,"Se puede controlar. Algunas personas que pierden bastante peso incluso logran la remisión."]]},
  {t:"Mi plato saludable", q:"¿Qué como a partir de ahora?", goal:"Usar el método del plato en una comida al día", goalDaily:true,
   screens:[
    ["El método del plato","Imagina tu plato dividido: la mitad, verduras. Un cuarto, proteína: pescado, legumbres, huevo o pollo. El otro cuarto, hidratos integrales: pan, arroz o pasta integral, o patata."],
    ["La dieta mediterránea","Es la base: verduras, fruta entera, legumbres, frutos secos, pescado y aceite de oliva virgen extra. Es la dieta con más pruebas de que protege el corazón."],
    ["Qué comer menos","Carne roja y embutidos, bollería, ultraprocesados y sal. No están prohibidos, pero mejor de vez en cuando."]],
   key:"No hay alimentos prohibidos; hay un plato que me ayuda.",
-  quiz:[["¿Qué parte del plato deben ocupar las verduras?",["Un cuarto","La mitad","Nada"],1],
-        ["¿Qué aceite es mejor para aliñar?",["Aceite de oliva virgen extra","Mantequilla","Aceite de palma"],0],
-        ["¿Cuál de estos conviene comer menos?",["Legumbres","Embutidos","Verduras"],1]]},
+  quiz:[
+   ["¿Qué parte del plato llenas con verdura?",["Un cuarto","La mitad","Todo el plato"],1,"La mitad, verdura; un cuarto, proteína; y un cuarto, hidratos integrales."],
+   ["¿Qué aceite es la base de la dieta mediterránea?",["Aceite de girasol","Mantequilla","Aceite de oliva virgen extra"],2,"El aceite de oliva virgen extra, junto con verduras, legumbres, pescado y frutos secos, protege el corazón."],
+   ["¿Qué alimentos es mejor tomar solo de vez en cuando?",["Legumbres","Embutidos, bollería y ultraprocesados","Verduras"],1,"No están prohibidos, pero mejor de forma ocasional."]]},
  {t:"Hidratos y bebidas", q:"¿Puedo comer pan, fruta o legumbres?", goal:"Cambiar refrescos y zumos por agua", goalDaily:true,
   screens:[
    ["Los hidratos no son el enemigo","Pan, arroz, pasta, patata, legumbres y fruta tienen hidratos. Puedes comerlos: lo que importa es elegir los buenos y no pasarte de cantidad."],
@@ -124,9 +146,10 @@ const MODULES = [
    ["Qué beber","El agua es tu bebida principal. Evita refrescos y zumos, aunque sean naturales. El alcohol, mejor nada; si lo tomas, poco y con comida."],
    ["Leer una etiqueta en 3 pasos","1. Mira los azúcares: cuantos menos, mejor. 2. Mira la fibra: cuanta más, mejor. 3. Mira la sal: cuanta menos, mejor."]],
   key:"Cambio el tipo de hidrato antes de quitarlo.",
-  quiz:[["¿Puedo comer legumbres?",["No, nunca","Sí, son muy buenas","Solo una vez al año"],1],
-        ["¿Qué bebida es mejor para cada día?",["Zumo de naranja","Refresco","Agua"],2],
-        ["En una etiqueta, ¿qué conviene que tenga más?",["Fibra","Azúcar","Sal"],0]]},
+  quiz:[
+   ["¿Puedes comer pan, arroz o patata?",["No, nunca","Sí, eligiendo los buenos y sin pasarte de cantidad","Sí, todo lo que quiera"],1,"Los hidratos no son el enemigo. Mejor integrales, legumbres y fruta entera."],
+   ["¿Cuál debe ser tu bebida principal?",["Zumo natural","Agua","Refresco"],1,"El agua es la mejor. Los zumos, aunque sean naturales, suben el azúcar."],
+   ["En una etiqueta, ¿qué conviene que tenga más?",["Azúcares","Fibra","Sal"],1,"Más fibra; menos azúcares y menos sal."]]},
  {t:"Moverme más", q:"¿Cuánto ejercicio necesito?", goal:"Caminar de 20 a 30 minutos, 3 días esta semana", goalDaily:true,
   screens:[
    ["Tu meta final","Moverte unos 150 minutos a la semana a paso ligero, repartidos en 3 o más días. Por ejemplo, 30 minutos, 5 días. Empieza con menos y ve sumando."],
@@ -134,9 +157,10 @@ const MODULES = [
    ["No estés mucho rato sentado","Si pasas mucho tiempo sentado, levántate y camina un poco cada 30 minutos."],
    ["Con cuidado","Empieza poco a poco. Si notas dolor en el pecho, o tienes problemas en los pies o en la vista, consulta antes con tu médico."]],
   key:"Cada paseo cuenta.",
-  quiz:[["¿Cuántos minutos a la semana conviene moverse?",["Unos 150","10","Ninguno"],0],
-        ["¿Cada cuánto conviene levantarse si estás sentado?",["Cada 30 minutos","Cada 4 horas","No hace falta"],0],
-        ["Si notas dolor en el pecho al caminar…",["Sigo más rápido","Paro y consulto con mi médico","No pasa nada"],1]]},
+  quiz:[
+   ["¿Cuánto conviene moverse a la semana?",["30 minutos un solo día","Unos 150 minutos, repartidos en 3 o más días","No hace falta si tomo medicación"],1,"Por ejemplo, 30 minutos 5 días a paso ligero. Empieza con menos y ve sumando."],
+   ["Si pasas mucho rato sentado, ¿cada cuánto te levantas?",["Cada 30 minutos","Cada 3 horas","No importa"],0,"Levantarte y caminar un poco cada 30 minutos ayuda a tu azúcar."],
+   ["¿Cuántos días a la semana conviene hacer ejercicios de fuerza?",["Ninguno","2 o 3 días","Solo el fin de semana"],1,"Por ejemplo, levantarte de la silla varias veces o usar bandas elásticas."]]},
  {t:"Mi peso", q:"¿Cuánto peso debería perder y cómo?", goal:"Pesarme una vez y fijar mi primera meta (5 %)", goalDaily:false,
   screens:[
    ["Pocos kilos, mucho beneficio","Perder un 5 a 7 % de tu peso ya mejora el azúcar, la tensión y el colesterol. Si pesas 80 kg, son unos 4 a 6 kg."],
@@ -144,9 +168,10 @@ const MODULES = [
    ["Cómo pesarte","Una vez por semana, el mismo día, a la misma hora y en ayunas. No hace falta más: el peso sube y baja un poco cada día."],
    ["Qué es el IMC","El índice de masa corporal relaciona tu peso con tu altura. La app lo calcula sola. Es una guía, no una nota."]],
   key:"Unos pocos kilos menos ya marcan la diferencia.",
-  quiz:[["¿Cuánto peso hace falta perder para notar mejoría?",["Un 5 a 7 %","La mitad","Nada"],0],
-        ["¿Cada cuánto conviene pesarse?",["Varias veces al día","Una vez por semana","Nunca"],1],
-        ["El IMC relaciona…",["El peso y la altura","El azúcar y la sal","La edad y el peso"],0]]},
+  quiz:[
+   ["¿Cuánto peso hace falta perder para notar beneficios?",["Un 5 a 7 % de tu peso","Al menos la mitad","Perder peso no cambia nada"],0,"Si pesas 80 kg, son unos 4 a 6 kg. Ya mejora el azúcar, la tensión y el colesterol."],
+   ["¿Cada cuánto conviene pesarte?",["Varias veces al día","Una vez por semana, el mismo día y a la misma hora","Una vez al año"],1,"El peso sube y baja un poco cada día; una vez por semana es suficiente."],
+   ["¿Qué es el IMC?",["Una nota que te pone el médico","Una guía que relaciona tu peso con tu altura","Tu nivel de azúcar"],1,"La app lo calcula sola. Es una guía, no una nota."]]},
  {t:"Mis análisis y mi medicación", q:"¿Qué significa la HbA1c y para qué son mis pastillas?", goal:"Saber mi HbA1c objetivo y para qué tomo mi medicación", goalDaily:false,
   screens:[
    ["Qué es la HbA1c","La hemoglobina glicosilada (HbA1c) es la media de tu azúcar en los últimos 3 meses. Para muchas personas el objetivo es menos de 7 %, pero tu médico fija el tuyo."],
@@ -154,9 +179,10 @@ const MODULES = [
    ["Tu medicación","Muchas personas toman metformina u otros medicamentos. Ayudan a bajar el azúcar. No los dejes ni cambies la dosis sin hablar con tu médico."],
    ["Bajada de azúcar (hipoglucemia)","Puede pasar con insulina o con algunas pastillas. Si notas sudor, temblor o mareo: toma 15 g de azúcar (por ejemplo, un vaso pequeño de zumo o 3 sobres de azúcar) y vuelve a medir a los 15 minutos."]],
   key:"Conozco mi número objetivo y lo reviso con mi equipo.",
-  quiz:[["La HbA1c es…",["El azúcar de este momento","La media del azúcar de los últimos 3 meses","El colesterol"],1],
-        ["¿Puedo dejar la medicación si me encuentro bien?",["Sí","No, siempre consulto antes con mi médico","Solo los fines de semana"],1],
-        ["En una bajada de azúcar, primero…",["Tomo 15 g de azúcar y vuelvo a medir a los 15 minutos","Me voy a dormir","Hago ejercicio"],0]]},
+  quiz:[
+   ["¿Qué mide la HbA1c?",["El azúcar de este momento","La media de tu azúcar en los últimos 3 meses","El colesterol"],1,"Se mide en un análisis cada 3 a 6 meses. Tu médico fija tu objetivo."],
+   ["Si te encuentras bien, ¿puedes dejar tu medicación?",["Sí, ya no hace falta","No, primero lo hablo con mi médico","Solo los fines de semana"],1,"No dejes la medicación ni cambies la dosis sin hablarlo con tu médico."],
+   ["Si tomas insulina o algunas pastillas y notas sudor, temblor o mareo, ¿qué haces?",["Salgo a caminar","Espero a la siguiente comida","Tomo 15 g de azúcar y vuelvo a medir a los 15 minutos"],2,"Puede ser una bajada de azúcar. Por ejemplo, un vaso pequeño de zumo o 3 sobres de azúcar."]]},
  {t:"Cuidar pies, ojos, riñones y boca", q:"¿Qué revisiones necesito?", goal:"Mirar mis pies cada día y apuntar mis revisiones", goalDaily:true,
   screens:[
    ["Mira tus pies cada día","Busca heridas, ampollas, zonas rojas o cambios de color. Si no llegas a ver la planta, usa un espejo o pide ayuda a alguien de casa. Si ves una herida, avisa a tu enfermera."],
@@ -164,9 +190,10 @@ const MODULES = [
    ["Ojos y riñones","Revisión del fondo de ojo al empezar y luego cada 1 o 2 años, según te diga tu equipo. Un análisis de orina y sangre al año para ver los riñones."],
    ["Más revisiones","Tensión en cada visita, colesterol una vez al año, dentista una vez al año y vacunas: gripe cada año y las que te indique tu centro de salud."]],
   key:"Las revisiones detectan problemas cuando aún tienen fácil solución.",
-  quiz:[["¿Cada cuánto conviene mirarse los pies?",["Cada día","Una vez al año","Nunca"],0],
-        ["¿Es buena idea andar descalzo?",["Sí","No"],1],
-        ["¿Cada cuánto conviene ir al dentista?",["Una vez al año","Solo si duele","Cada 10 años"],0]]},
+  quiz:[
+   ["¿Cada cuánto conviene mirarte los pies?",["Cada día","Una vez al mes","Solo si me duelen"],0,"Busca heridas, ampollas o zonas rojas. Si ves una herida, avisa a tu enfermera."],
+   ["Si no llegas a ver la planta del pie, ¿qué haces?",["No la miro","Uso un espejo o pido ayuda a alguien de casa","Espero a la revisión anual"],1,"Mirar la planta es importante porque ahí aparecen muchas heridas."],
+   ["¿Cada cuánto se hace el análisis para vigilar los riñones?",["Cada 5 años","Una vez al año","Solo si duelen"],1,"Un análisis de orina y sangre al año. El fondo de ojo, cada 1 o 2 años según tu equipo."]]},
  {t:"Mi plan para seguir", q:"¿Cómo mantengo los cambios?", goal:"Escribir mi plan personal con 3 compromisos", goalDaily:false,
   screens:[
    ["Dejar de fumar","Es el cambio que más protege tu corazón. En tu centro de salud te pueden ayudar."],
@@ -174,9 +201,10 @@ const MODULES = [
    ["Días especiales","Si estás enfermo, de viaje o de celebración, no pasa nada por salirte un día. Si estás enfermo y no puedes comer, consulta con tu centro de salud por tu medicación."],
    ["Tu plan","Escribe 3 compromisos que quieras mantener y una fecha para revisarlos con tu enfermera. Por ejemplo: «Caminaré 30 minutos, 5 días a la semana» o «Beberé agua en lugar de refrescos». En Mis datos, pestaña Mi plan, tienes más ideas."]],
   key:"Soy el protagonista de mi tratamiento.",
-  quiz:[["¿Qué cambio protege más el corazón?",["Dejar de fumar","Beber más café","Dormir menos"],0],
-        ["Si me siento agobiado mucho tiempo…",["Lo aguanto solo","Pido ayuda a mi equipo","Dejo el tratamiento"],1],
-        ["Mi plan personal tiene…",["3 compromisos y una fecha de revisión","Una lista de prohibiciones","Nada"],0]]}
+  quiz:[
+   ["Si fumas, ¿qué cambio protege más tu corazón?",["Dejar el café","Dejar de fumar","Dormir menos"],1,"En tu centro de salud te pueden ayudar a dejarlo."],
+   ["Un día de celebración te sales de tu plan. ¿Qué pasa?",["He fallado y empiezo de cero","Mejor dejo el plan","No pasa nada: sigo al día siguiente"],2,"Un día no cambia tu progreso. Lo que cuenta es lo que haces casi siempre."],
+   ["Si estás enfermo y no puedes comer, ¿qué haces con tu medicación?",["La dejo toda por mi cuenta","Consulto con mi centro de salud","Tomo el doble"],1,"Algunas medicaciones se ajustan esos días; tu equipo te dirá cómo."]]}
 ];
 const RECIPES = [
  {id:"tostada",t:"Tostada integral con tomate y aceite",m:"Desayunos",min:5,r:1,
@@ -350,6 +378,20 @@ const GOALS = [
  [["Escribir mi plan con 3 compromisos",0],["Dormir 7 u 8 horas",1],["Hablar con mi enfermera sobre cómo me siento",0]]
 ];
 
+/* Retos extra opcionales: uno por semana del programa */
+const CHALLENGES = [["Da un paseo de 15 minutos después de comer.","Moverme"],
+ ["Prepara una receta nueva de Comer bien.","Comer"],
+ ["Pasa un día entero bebiendo solo agua.","Beber"],
+ ["Sal a caminar 3 veces con alguien de casa o un amigo.","Moverme"],
+ ["Prueba un plato de legumbres que no hayas comido antes.","Comer"],
+ ["Sube por las escaleras en lugar del ascensor 3 días.","Moverme"],
+ ["Lee la etiqueta de 3 alimentos que compres a menudo.","Comer"],
+ ["Cuéntale a alguien de confianza lo que estás aprendiendo.","Cuidarme"],
+ ["Haz 10 sentadillas con ayuda de una silla 3 días.","Moverme"],
+ ["Prepara la lista de la compra con el menú de la semana.","Comer"],
+ ["Apunta en un papel 3 dudas para tu próxima visita.","Cuidarme"],
+ ["Elige un compromiso de Mi plan y cúmplelo toda la semana.","Cuidarme"]];
+
 /* Ilustraciones propias (SVG dibujado para esta app): sin derechos de terceros */
 const ILL=(()=>{
  let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -418,10 +460,11 @@ const ILL=(()=>{
 {
 const KEY='dm2app.v1';
 let canSave=true, tts=null, speaking=false;
-const fresh=()=>({v:1,name:'',height:null,target:7,start:null,weights:[],hba1c:[],progress:{},goalDays:{},checks:{},plan:['','',''],planDate:'',fs:1,goalPick:{},wPct:5,sex:'',birth:null,act:''});
+const fresh=()=>({v:1,name:'',height:null,target:7,start:null,weights:[],hba1c:[],progress:{},goalDays:{},checks:{},plan:['','',''],planDate:'',fs:1,goalPick:{},wPct:5,sex:'',birth:null,act:'',game:{on:true,seen:null,ch:{},rev:{}}});
 function load(){try{const r=localStorage.getItem(KEY);return r?Object.assign(fresh(),JSON.parse(r)):null}catch(e){canSave=false;return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
 let S=load()||fresh();
+const GM=()=>(S.game=Object.assign({on:true,seen:null,ch:{},rev:{}},S.game));GM();
 let V={view:S.start?'home':'welcome'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -453,11 +496,59 @@ const ICON={
  check:'<path d="M5 12l5 5 9-10"/>', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a1.7 1.7 0 0 0-1.6-1H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9c.2.6.8 1 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  sound:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
- trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'
+ trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+ mount:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><circle cx="17" cy="6" r="2"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ walk:'<circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v4M7 12l3-4h4l2 4M12 8l-1 6"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'
 };
 const ic=(n,s=26,w=2.2)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 const backBtn=(to,label='Volver')=>`<button class="b-ghost" style="align-self:flex-start" data-act="go" data-arg="${to}">${ic('back',22,2.5)}${label}</button>`;
 const speakBtn=txt=>tts?`<button class="b-out" style="align-self:flex-start;min-height:48px;font-size:1rem" data-act="speak" data-arg="${esc(txt)}">${ic('sound',22)}${speaking?'Parar':'Escuchar'}</button>`:'';
+
+/* ---------- juego: camino, mini-retos, medallas y retos (nada se pierde; nunca depende del valor de peso o HbA1c) ---------- */
+const shuf=(n,seed)=>{const a=[...Array(n).keys()];let x=seed;for(let i=n-1;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wk0=()=>S.start?Math.max(0,Math.floor(daysBetween(S.start,ymd())/7)):0;
+const monday=s=>{const d=toDate(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const allGoalDays=()=>[...new Set(Object.values(S.goalDays).flat())].sort();
+const best7=()=>{const d=allGoalDays();let b=0;for(let i=0;i<d.length;i++){let n=0;for(let j=i;j<d.length&&daysBetween(d[i],d[j])<7;j++)n++;b=Math.max(b,n)}return b};
+const VIEWPTS=['módulos 1 y 2','módulos 3 y 4','módulos 5 y 6','módulos 7 y 8'];
+const revQs=k=>{const a=MODULES[2*k].quiz,b=MODULES[2*k+1].quiz;return [a[k%3],a[(k+1)%3],b[(k+2)%3],b[k%3]]};
+const MEDALS=[
+ ...MODULES.map((M,i)=>({id:'m'+i,t:'Módulo '+(i+1),d:'Terminar «'+M.t+'»',ic:'book',ok:()=>isDone(i)})),
+ {id:'goal1',t:'Primer objetivo',d:'Marcar un objetivo como hecho',ic:'check',ok:()=>allGoalDays().length>0},
+ {id:'const5',t:'Semana constante',d:'5 días de tu objetivo en una semana',ic:'flag',ok:()=>best7()>=5},
+ {id:'quiz3',t:'Pleno',d:'3 de 3 a la primera en un mini-reto',ic:'star',ok:()=>Object.values(S.progress).some(p=>p&&p.done&&p.score===3)},
+ {id:'view1',t:'Mirador',d:'Hacer tu primer repaso',ic:'mount',ok:()=>Object.keys(GM().rev).length>0},
+ {id:'w4',t:'Peso 4 semanas',d:'Apuntar tu peso en 4 semanas distintas',ic:'chart',ok:()=>new Set(S.weights.map(w=>monday(w.d))).size>=4},
+ {id:'a1',t:'Mi análisis',d:'Apuntar tu HbA1c',ic:'chart',ok:()=>S.hba1c.length>0},
+ {id:'chk3',t:'Revisiones',d:'Apuntar 3 revisiones',ic:'eye',ok:()=>Object.keys(S.checks).length>=3},
+ {id:'plan',t:'Mi plan',d:'Escribir tu plan personal',ic:'pen',ok:()=>S.plan.some(x=>x.trim())},
+ {id:'ch1',t:'Primer reto',d:'Conseguir un reto extra',ic:'walk',ok:()=>Object.keys(GM().ch).length>=1},
+ {id:'ch4',t:'4 retos',d:'Conseguir 4 retos extra',ic:'star',ok:()=>Object.keys(GM().ch).length>=4}
+];
+const earned=()=>MEDALS.filter(m=>m.ok());
+const medalSvg=(m,on,s=60)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 64 64" style="flex:none"><path d="M20 2h9l5 15h-9zM44 2h-9l-5 15h9z" fill="${on?'var(--acc)':'var(--line)'}"/><circle cx="32" cy="39" r="22" fill="${on?'var(--pri)':'var(--card)'}" stroke="${on?'var(--pri)':'var(--line)'}" stroke-width="2"/><circle cx="32" cy="39" r="17" fill="none" stroke="${on?'var(--priInk)':'var(--line)'}" stroke-width="1.5" ${on?'':'stroke-dasharray="4 4"'}/><g transform="translate(20 27)" fill="none" stroke="${on?'var(--priInk)':'var(--soft)'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON[m.ic]}</g></svg>`;
+function checkMedals(){
+ if(!GM().on||!S.start||V.view==='welcome'||$('modal').innerHTML)return;
+ const e=earned().map(m=>m.id);
+ if(!GM().seen){GM().seen=[];}
+ const nw=MEDALS.filter(m=>e.includes(m.id)&&!GM().seen.includes(m.id));
+ if(!nw.length)return;
+ GM().seen.push(...nw.map(m=>m.id));save();
+ const names=nw.slice(0,3).map(m=>m.t).join(', ')+(nw.length>3?' y '+(nw.length-3)+' más':'');
+ $('modal').innerHTML=`<div class="modal" data-act="closeModal"><div class="card" role="dialog" aria-modal="true" aria-label="Nueva medalla" data-stop="1" style="align-items:center;text-align:center">${medalSvg(nw[0],true,96)}<h2>${nw.length>1?'¡Nuevas medallas!':'¡Nueva medalla!'}</h2><p style="font-size:1.15rem"><b>${esc(names)}</b></p><p class="sub">${nw.length>1?'Lo conseguido se queda contigo.':'Conseguida por '+esc(nw[0].d.charAt(0).toLowerCase()+nw[0].d.slice(1))+'.'}</p><div class="grid2" style="width:100%"><button class="b-out" data-act="medalsGo">Ver medallas</button><button class="b-pri" data-act="closeModal">Seguir</button></div></div></div>`;
+ $('modal').querySelector('.modal button').focus();
+}
+function qBlock(Q,n,tot,a,wrong,ord){
+ const [q,opts,ok,exp]=Q, w=wrong||[];
+ return `<p class="sub">Pregunta ${n} de ${tot}</p><h1>${q}</h1>${speakBtn(q+' '+ord.map(j=>opts[j]).join('. '))}
+ <div class="list" role="group" aria-label="Respuestas">${ord.map(j=>{const cls=a===ok&&j===ok?'ok':w.includes(j)?'no':'';return `<button class="opt ${cls}" data-act="answer" data-arg="${j}" ${a!=null||w.includes(j)?'disabled':''}>${a===ok&&j===ok?ic('check',22,3):''}${opts[j]}</button>`}).join('')}</div>
+ ${a!=null?`<div class="card ${a===ok?'tint':'warm'}" role="status"><p style="font-weight:700;font-size:1.15rem">${a===ok?'¡Correcto!':'Casi. Puedes intentarlo otra vez.'}</p>${a===ok?`<p>${exp}</p>`:`<p class="small">Pista: ${exp}</p><button class="b-out" data-act="retry">Intentar otra vez</button>`}</div>`:''}`;
+}
+const qState=()=>V.view==='review'?{Q:revQs(V.k)[V.i],k:V.i}:{Q:MODULES[V.m].quiz[steps(V.m)[V.i].i],k:steps(V.m)[V.i].i};
 
 /* ---------- vistas ---------- */
 const VIEWS={};
@@ -506,7 +597,7 @@ VIEWS.home=()=>{
   const M=MODULES[c], G=goalOf(c), days=(S.goalDays[c]||[]), today=days.includes(ymd());
   if(G[1]){
    const last7=days.filter(d=>daysBetween(d,ymd())<7).length;
-   goal=`<div class="row"><div class="bar"><i style="width:${Math.round(last7/7*100)}%"></i></div><span>${last7} de 7 días</span></div>
+   goal=`<div class="row"><div class="bar"><i style="width:${Math.round(last7/7*100)}%"></i></div><span>${last7} de 7 días${GM().on&&last7>=5?' · ¡constancia!':GM().on&&last7>=3?' · ¡vas bien!':''}</span></div>
    <button class="b-white" data-act="goal" ${today?'disabled':''}>${today?'Hoy ya está hecho':'Hoy lo he hecho'}</button>`;
   }else{
    const done=(c===0&&gIdx(0)===0)?(S.height&&lw&&lh):days.length>0;
@@ -518,8 +609,12 @@ VIEWS.home=()=>{
  const remind=lw&&daysBetween(lw.d,ymd())>=7?`<div class="card warm"><p style="font-weight:700">Toca pesarte esta semana.</p></div>`:'';
  const wbox=lw?`<div style="font-size:1.6rem;font-weight:700">${f1(lw.v)} kg</div><div class="small" style="color:var(--priText);font-weight:700">${diffTxt(startW(),lw.v)}</div>`:`<div class="sub">Sin apuntar</div>`;
  const hbox=lh?`<div style="font-size:1.6rem;font-weight:700">${f1(lh.v)} %</div><div class="small" style="color:var(--priText);font-weight:700">${h.length>1?(lh.v<h[h.length-2].v?'Va bajando':lh.v>h[h.length-2].v?'Ha subido':'Igual'):'Objetivo: menos de '+fT(S.target)+' %'}</div>`:`<div class="sub">Sin apuntar</div>`;
+ let game='';
+ if(GM().on){const n=wk0(), ch=CHALLENGES[n%CHALLENGES.length], done=GM().ch[n], e=earned().length;
+  game=`<div class="card"><p class="small" style="font-weight:700;color:var(--soft)">RETO EXTRA DE LA SEMANA · SI TE APETECE</p><p style="font-size:1.15rem;font-weight:700;line-height:1.3">${ch[0]}</p>${done?`<p class="row" style="font-weight:700;color:var(--priText)">${ic('check',24,3)}¡Conseguido! Muy bien.</p>`:`<button class="b-out" data-act="chDone">Lo he conseguido</button>`}</div>
+  <button class="item" data-act="go" data-arg="medals">${medalSvg(MEDALS.find(m=>m.ok())||MEDALS[0],e>0,48)}<div><b>Mis medallas</b><span class="small sub">${e?'Llevas '+e+' de '+MEDALS.length:'Consigue la primera terminando el módulo 1'}</span></div></button>`;}
  return `<div class="row between"><div><p class="sub">Semana ${week()} de 12</p><h1>Hola${S.name?', '+esc(S.name):''}</h1></div><button class="b-ghost" aria-label="Ajustes" data-act="go" data-arg="settings">${ic('gear',28,2)}</button></div>
- ${goal}${remind}${lessonCard}
+ ${goal}${remind}${lessonCard}${game}
  <button class="card" style="text-align:left;color:var(--ink);font-weight:400;font-size:1rem;display:flex;align-items:stretch" data-act="go" data-arg="data"><b style="font-size:1.15rem">Mis datos</b>
   <div class="grid2"><div style="background:var(--bg);border-radius:12px;padding:12px"><div class="small sub">Peso</div>${wbox}</div><div style="background:var(--bg);border-radius:12px;padding:12px"><div class="small sub">HbA1c</div>${hbox}</div></div></button>
  <button class="b-acc wide" data-act="add" data-arg="w">${ic('plus',24,2.5)}Apuntar mi peso</button>`;
@@ -610,12 +705,17 @@ function hbMsg(v,prev){
 
 VIEWS.learn=()=>{
  const done=MODULES.filter((_,i)=>isDone(i)).length, c=current();
- return `<h1>Aprender</h1><div class="row"><div class="bar"><i style="width:${done/8*100}%"></i></div><span>${done} de 8 hechos</span></div>
- <div class="list">${MODULES.map((M,i)=>{
-  if(isDone(i))return `<button class="item" data-act="open" data-arg="${i}"><div class="dot" style="background:var(--pri);color:var(--priInk)">${ic('check',22,3)}</div><div><b>${i+1}. ${M.t}</b><span class="small" style="color:var(--priText)">Hecho · repasar</span></div></button>`;
-  if(i===c)return `<button class="item now" data-act="open" data-arg="${i}"><div class="dot" style="background:var(--card);border:3px solid var(--pri);color:var(--priText)">${i+1}</div><div><b>${M.t}</b><span class="small" style="color:var(--priText);font-weight:700">Ahora · ${M.q}</span></div></button>`;
-  return `<div class="item lock"><div class="dot" style="background:var(--card);color:var(--soft)">${ic('lock',20)}</div><div><b style="color:var(--soft)">${i+1}. ${M.t}</b><span class="small sub">Se abre al terminar el ${i}</span></div></div>`;
- }).join('')}</div>`;
+ let h='';
+ MODULES.forEach((M,i)=>{
+  if(isDone(i))h+=`<li class="done"><span class="pin">${ic('check',24,3)}</span><button class="item" data-act="open" data-arg="${i}"><div><b>${i+1}. ${M.t}</b><span class="small" style="color:var(--priText)">Hecho · repasar</span></div></button></li>`;
+  else if(i===c)h+=`<li class="now"><span class="pin">${i+1}</span><button class="item now" data-act="open" data-arg="${i}"><div><span class="small" style="color:var(--priText);font-weight:700">AHORA ESTÁS AQUÍ</span><b>${i+1}. ${M.t}</b><span class="small sub">${M.q}</span></div></button></li>`;
+  else h+=`<li class="lock"><span class="pin">${ic('lock',20)}</span><div class="item lock"><div><b style="color:var(--soft)">${i+1}. ${M.t}</b><span class="small sub">Se abre al terminar el ${i}</span></div></div></li>`;
+  if(i%2===1){const k=(i-1)/2, ok=isDone(i), r=GM().rev[k];
+   h+=ok?`<li class="view ${r?'done':'now'}"><span class="pin">${ic('mount',20,2.4)}</span><button class="item" data-act="review" data-arg="${k}"><div><b>Mirador: repaso</b><span class="small">${r?'Hecho · volver a repasar':'4 preguntas de los '+VIEWPTS[k]}</span></div></button></li>`
+     :`<li class="view lock"><span class="pin">${ic('mount',20,2.2)}</span><div class="item lock"><div><b style="color:var(--soft)">Mirador: repaso</b><span class="small sub">Se abre al terminar el módulo ${i+1}</span></div></div></li>`;}
+ });
+ return `<h1>Aprender</h1><p class="sub">Semana ${week()} de 12 · tu camino</p><div class="row"><div class="bar"><i style="width:${done/8*100}%"></i></div><span>${done} de 8 hechos</span></div>
+ <ol class="trail" aria-label="Tu camino de 12 semanas">${h}</ol>`;
 };
 
 const steps=m=>{const M=MODULES[m];return M.screens.map(s=>({k:'s',t:s[0],x:s[1]})).concat([{k:'key'}],M.quiz.map((q,i)=>({k:'q',i})),[{k:'end'}])};
@@ -623,13 +723,12 @@ VIEWS.lesson=()=>{
  const m=V.m, M=MODULES[m], st=steps(m), i=V.i, s=st[i], N=st.length;
  let body='', canNext=true, nextLbl='Siguiente';
  if(s.k==='s')body=`<div class="ph" style="height:170px;overflow:hidden">${ILL.module(m)}</div><h1>${s.t}</h1><p style="font-size:1.2rem;line-height:1.5">${s.x}</p>${speakBtn(s.t+'. '+s.x)}`;
- else if(s.k==='key')body=`<p class="sub">Para recordar</p><div class="card hero" style="padding:24px"><p style="font-size:1.5rem;font-weight:700;line-height:1.3">«${M.key}»</p></div><p>Ahora, tres preguntas cortas para comprobar lo aprendido. No pasa nada si fallas.</p>`;
- else if(s.k==='q'){const [q,opts,ok]=M.quiz[s.i], a=V.ans[s.i];
+ else if(s.k==='key')body=`<p class="sub">Para recordar</p><div class="card hero" style="padding:24px"><p style="font-size:1.5rem;font-weight:700;line-height:1.3">«${M.key}»</p></div><p>Ahora, el <b>mini-reto</b>: tres preguntas cortas para comprobar lo aprendido. No pasa nada si fallas: verás una pista y podrás intentarlo otra vez.</p>`;
+ else if(s.k==='q'){const a=V.ans[s.i];
   canNext=a!=null;
-  body=`<p class="sub">Pregunta ${s.i+1} de 3</p><h1>${q}</h1><div class="list">${opts.map((o,j)=>`<button class="opt ${a!=null?(j===ok?'ok':j===a?'no':''):''}" data-act="answer" data-arg="${j}" ${a!=null?'disabled':''}>${o}</button>`).join('')}</div>
-  ${a!=null?`<p role="status" style="font-weight:700;font-size:1.1rem">${a===ok?'¡Correcto!':'La respuesta correcta es: '+opts[ok]}</p>`:''}`;}
- else{const sc=M.quiz.reduce((t,q,j)=>t+(V.ans[j]===q[2]?1:0),0);
-  body=`<h1>Módulo ${m+1} terminado</h1><div class="card tint"><p style="font-size:1.2rem">Has acertado <b>${sc} de 3</b>.</p><p>${sc===3?'¡Perfecto!':'Puedes repasar este módulo cuando quieras.'}</p></div>
+  body=qBlock(M.quiz[s.i],s.i+1,3,a,V.wrong[s.i],V.ord[s.i]);}
+ else{const sc=M.quiz.reduce((t,q,j)=>t+(V.first[j]===q[2]?1:0),0);
+  body=`<h1>Módulo ${m+1} terminado</h1><div class="card tint"><p style="font-size:1.2rem">Mini-reto: <b>${sc} de 3</b> a la primera.</p><p>${sc===3?'¡Pleno! Lo tienes muy claro.':'Muy bien. Ya sabes las tres; puedes repasar cuando quieras.'}</p></div>
   <div class="card"><p style="font-weight:700;font-size:1.1rem">Elige tu objetivo para las próximas semanas</p>${goalOpts(m)}</div>${m===7?`<button class="b-out wide" data-act="planGo">Escribir mi plan personal</button>`:''}`;
   nextLbl=m<7?'Ir al módulo '+(m+2):'Volver a Aprender';}
  return `<div class="row between"><button class="b-ghost" aria-label="Cerrar la lección" data-act="go" data-arg="learn">${ic('x',28,2.5)}</button><span class="sub">Pantalla ${i+1} de ${N}</span><button class="b-out" style="min-height:48px;padding:0 12px" aria-label="Cambiar el tamaño de la letra" data-act="fs">A+</button></div>
@@ -638,6 +737,19 @@ VIEWS.lesson=()=>{
  <div class="grid2" style="margin-top:auto">${i>0&&s.k!=='end'?`<button class="b-out" data-act="prev">Anterior</button>`:'<span></span>'}<button class="b-pri" data-act="next" ${canNext?'':'disabled'}>${nextLbl}</button></div>`;
 };
 
+VIEWS.review=()=>{
+ const k=V.k, Qs=revQs(k), i=V.i, N=Qs.length;
+ let body, canNext=true, nextLbl='Siguiente';
+ if(i<N){const a=V.ans[i];canNext=a!=null;body=qBlock(Qs[i],i+1,N,a,V.wrong[i],V.ord[i]);}
+ else{const sc=Qs.reduce((t,q,j)=>t+(V.first[j]===q[2]?1:0),0);
+  body=`<div class="ph" style="height:150px">${ic('mount',96,1.6)}</div><h1>Mirador superado</h1><div class="card tint"><p style="font-size:1.2rem"><b>${sc} de ${N}</b> a la primera.</p><p>Repasar lo aprendido ayuda a recordarlo. Sigue tu camino.</p></div>`;nextLbl='Volver a Aprender';}
+ return `<div class="row between"><button class="b-ghost" aria-label="Cerrar el repaso" data-act="go" data-arg="learn">${ic('x',28,2.5)}</button><span class="sub">Mirador · ${VIEWPTS[k]}</span><button class="b-out" style="min-height:48px;padding:0 12px" aria-label="Cambiar el tamaño de la letra" data-act="fs">A+</button></div>
+ <div class="bar" style="flex:none;height:8px"><i style="width:${Math.min(i+1,N)/N*100}%"></i></div>${body}
+ <div class="grid2" style="margin-top:auto">${i>0&&i<N?`<button class="b-out" data-act="prev">Anterior</button>`:'<span></span>'}<button class="b-pri" data-act="next" ${canNext?'':'disabled'}>${nextLbl}</button></div>`;
+};
+VIEWS.medals=()=>{const e=earned().length;
+ return `${backBtn('home')}<h1>Mis medallas</h1><p class="sub">Llevas ${e} de ${MEDALS.length}. Lo conseguido no se pierde nunca. Las medallas premian lo que haces, no tus cifras.</p>
+ <div class="medals">${MEDALS.map(m=>{const on=m.ok();return `<div class="medal ${on?'':'off'}" role="img" aria-label="${esc(m.t)}: ${on?'conseguida':'pendiente. '+esc(m.d)}">${medalSvg(m,on)}<b>${m.t}</b><span>${m.d}</span></div>`}).join('')}</div>`;};
 const PLATE=`<svg role="img" aria-label="Plato dividido: mitad verduras, un cuarto proteína y un cuarto hidratos integrales" width="100" height="100" viewBox="0 0 100 100" style="flex:none"><circle cx="50" cy="50" r="48" fill="var(--card)" stroke="#9AA3AE" stroke-width="2"/><path d="M50 8A42 42 0 0 0 50 92Z" fill="#7DBE8A"/><path d="M50 8A42 42 0 0 1 92 50H50Z" fill="#E9B872"/><path d="M92 50A42 42 0 0 1 50 92V50Z" fill="#C9A27E"/></svg>`;
 const meal=x=>{const r=RECIPES.find(r=>r.id===x);return r?`<button class="b-ghost" style="justify-content:flex-start;text-align:left;padding:0;min-height:44px;text-decoration:underline" data-act="recipe" data-arg="${r.id}">${r.t}</button>`:`<span style="font-size:1rem;font-weight:400;color:var(--ink)">${x}</span>`};
 VIEWS.food=()=>{
@@ -674,6 +786,7 @@ VIEWS.recipe=()=>{
 };
 VIEWS.settings=()=>`${backBtn('home')}<h1>Ajustes</h1>
  <div class="field"><span style="font-weight:700;font-size:1.05rem">Tamaño de la letra</span><div class="seg" style="--n:3" role="group" aria-label="Tamaño de la letra">${[[1,'Normal'],[1.15,'Grande'],[1.3,'Muy grande']].map(([v,t])=>`<button aria-pressed="${S.fs===v}" data-act="setFs" data-arg="${v}">${t}</button>`).join('')}</div></div>
+ <div class="field"><span style="font-weight:700;font-size:1.05rem">Medallas y retos</span><div class="seg" role="group" aria-label="Medallas y retos"><button aria-pressed="${GM().on}" data-act="setGame" data-arg="1">Mostrar</button><button aria-pressed="${!GM().on}" data-act="setGame" data-arg="0">Ocultar</button></div><span class="small sub">Medallas, reto extra de la semana y celebraciones. El camino y los mini-retos se mantienen.</span></div>
  ${field('s-name','Tu nombre','',  '',S.name,'text')}
  ${field('s-h','Tu altura','cm','',S.height??'','numeric')}
  ${field('s-t','Tu objetivo de HbA1c: menos de','%','El que te haya dado tu médico o enfermera.',String(S.target).replace('.',','),'decimal')}${tChips('s-t')}
@@ -700,15 +813,24 @@ const ACT={
   Object.assign(S,{startWeight:w,name:$('w-name').value.trim().slice(0,40),height:h,target:t,start:ymd()});
   S.weights.push({id:uid(),d:ymd(),v:w}); if(aT)S.hba1c.push({id:uid(),d:$('w-ad').value||ymd(),v:a});
   save();go('home');toast('Datos guardados');},
- goal(){const c=current();(S.goalDays[c]=S.goalDays[c]||[]);if(!S.goalDays[c].includes(ymd()))S.goalDays[c].push(ymd());save();render();toast('¡Muy bien!');},
- open(a){const m=+a;if(!unlocked(m))return;const p=S.progress[m];V={view:'lesson',m,i:p&&!p.done&&p.at?Math.min(p.at,steps(m).length-1):0,ans:[]};
+ goal(){const c=current();(S.goalDays[c]=S.goalDays[c]||[]);if(!S.goalDays[c].includes(ymd()))S.goalDays[c].push(ymd());save();
+  const n=S.goalDays[c].filter(d=>daysBetween(d,ymd())<7).length;
+  if(GM().on&&n===5&&GOALS[c][gIdx(c)][1])modal('¡5 días esta semana!','Eso es constancia. Lo que cuenta es lo que haces casi siempre, no un día suelto.','Seguir','closeModal');
+  render();toast('¡Muy bien!');},
+ open(a){const m=+a;if(!unlocked(m))return;const p=S.progress[m];V={view:'lesson',m,i:p&&!p.done&&p.at?Math.min(p.at,steps(m).length-1):0,ans:[],first:[],wrong:[],ord:MODULES[m].quiz.map((q,j)=>shuf(q[1].length,m*7+j+3))};
   if(V.i>MODULES[m].screens.length)V.i=MODULES[m].screens.length;render(true)},
- next(){const st=steps(V.m);if(st[V.i].k==='end'){if(V.m<7&&isDone(V.m)){ACT.open(V.m+1)}else go('learn');return}
-  V.i++;if(st[V.i].k==='end'){const sc=MODULES[V.m].quiz.reduce((t,q,j)=>t+(V.ans[j]===q[2]?1:0),0);S.progress[V.m]={done:true,score:sc,d:ymd()};}
+ next(){if(V.view==='review'){const N=revQs(V.k).length;if(V.i>=N)return go('learn');V.i++;if(V.i===N){GM().rev[V.k]=ymd();save()}return render(true)}
+  const st=steps(V.m);if(st[V.i].k==='end'){if(V.m<7&&isDone(V.m)){ACT.open(V.m+1)}else go('learn');return}
+  V.i++;if(st[V.i].k==='end'){const sc=MODULES[V.m].quiz.reduce((t,q,j)=>t+(V.first[j]===q[2]?1:0),0);const old=S.progress[V.m];S.progress[V.m]={done:true,score:Math.max(sc,old&&old.done?old.score||0:0),d:old&&old.done?old.d:ymd()};}
   else if(!isDone(V.m))S.progress[V.m]={done:false,at:Math.min(V.i,MODULES[V.m].screens.length)};
   save();render(true)},
  prev(){V.i--;render(true)},
- answer(a){const s=steps(V.m)[V.i];V.ans[s.i]=+a;render()},
+ answer(a){const {Q,k}=qState(),j=+a;V.ans[k]=j;if(V.first[k]==null)V.first[k]=j;if(j!==Q[2])(V.wrong[k]=V.wrong[k]||[]).push(j);render()},
+ retry(){const {k}=qState();V.ans[k]=null;render()},
+ review(a){const k=+a;if(!isDone(2*k+1))return;V={view:'review',k,i:0,ans:[],first:[],wrong:[],ord:revQs(k).map((q,j)=>shuf(q[1].length,k*11+j+5))};render(true)},
+ chDone(){GM().ch[wk0()]=ymd();save();render();toast('¡Reto conseguido!')},
+ medalsGo(){$('modal').innerHTML='';go('medals')},
+ setGame(a){GM().on=a==='1';if(GM().on&&!GM().seen)GM().seen=[];save();render();toast(GM().on?'Medallas y retos visibles':'Medallas y retos ocultos')},
  fs(){S.fs=S.fs>=1.3?1:S.fs>=1.15?1.3:1.15;save();applyFs();render()},
  setFs(a){S.fs=+a;save();applyFs();render()},
  add(a){V={view:'add',kind:a==='a'?'a':'w'};render(true)},
@@ -756,14 +878,15 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.chg==='birt
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').innerHTML)$('modal').innerHTML=''});
 
 const NAV=[['home','Inicio','home'],['learn','Aprender','book'],['data','Mis datos','chart'],['food','Comer bien','plate']];
-const TABOF={portions:'food',goals:'home',home:'home',settings:'home',add:'data',data:'data',learn:'learn',lesson:'learn',food:'food',recipe:'food'};
+const TABOF={medals:'home',review:'learn',portions:'food',goals:'home',home:'home',settings:'home',add:'data',data:'data',learn:'learn',lesson:'learn',food:'food',recipe:'food'};
 function applyFs(){document.documentElement.style.setProperty('--fs',S.fs)}
 function render(top){
  $('main').innerHTML=VIEWS[V.view]();
  const t=TABOF[V.view];
- $('nav').parentElement.style.display=(V.view==='welcome'||V.view==='lesson'||(V.view==='recipe'&&V.cook!=null))?'none':'';
+ $('nav').parentElement.style.display=(V.view==='welcome'||V.view==='lesson'||V.view==='review'||(V.view==='recipe'&&V.cook!=null))?'none':'';
  $('nav').innerHTML=NAV.map(([v,l,i])=>`<button ${t===v?'aria-current="page"':''} data-act="go" data-arg="${v}">${ic(i,28,t===v?2.4:2)}${l}</button>`).join('');
  if(top){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+ checkMedals();
 }
 applyFs();render();
 /* Voz del sistema en la app nativa */
@@ -785,7 +908,7 @@ applyFs();render();
    if($('modal').innerHTML){$('modal').innerHTML='';return}
    if(speaking&&tts){try{tts.stop()}catch(e){}}
    if(V.view==='recipe'&&V.cook!=null){V.cook=null;render(true);return}
-   const sub={portions:'food',recipe:'food',lesson:'learn',goals:'home',settings:'home',add:'data'};
+   const sub={portions:'food',recipe:'food',lesson:'learn',review:'learn',medals:'home',goals:'home',settings:'home',add:'data'};
    if(sub[V.view])return go(sub[V.view]);
    if(V.view!=='home'&&V.view!=='welcome')return go('home');
    P.App.exitApp();

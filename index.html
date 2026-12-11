@@ -175,12 +175,12 @@ const MODULES = [
  {t:"Mis análisis y mi medicación", q:"¿Qué significa la HbA1c y para qué son mis pastillas?", goal:"Saber mi HbA1c objetivo y para qué tomo mi medicación", goalDaily:false,
   screens:[
    ["Qué es la HbA1c","La hemoglobina glicosilada (HbA1c) es la media de tu azúcar en los últimos 3 meses. Para muchas personas el objetivo es menos de 7 %, pero tu médico fija el tuyo."],
-   ["Cada cuánto se mide","Se mide en un análisis de sangre cada 3 a 6 meses. Apúntala en la app y verás cómo cambia en la gráfica."],
+   ["Cada cuánto se mide","Se mide en un análisis de sangre cada 3 o 6 meses: cada 6 meses si está en tu objetivo, y cada 3 meses si todavía no lo está. Apúntala en la app y verás cómo cambia en la gráfica."],
    ["Tu medicación","Muchas personas toman metformina u otros medicamentos. Ayudan a bajar el azúcar. No los dejes ni cambies la dosis sin hablar con tu médico."],
    ["Bajada de azúcar (hipoglucemia)","Puede pasar con insulina o con algunas pastillas. Si notas sudor, temblor o mareo: toma 15 g de azúcar (por ejemplo, un vaso pequeño de zumo o 3 sobres de azúcar) y vuelve a medir a los 15 minutos."]],
   key:"Conozco mi número objetivo y lo reviso con mi equipo.",
   quiz:[
-   ["¿Qué mide la HbA1c?",["El azúcar de este momento","La media de tu azúcar en los últimos 3 meses","El colesterol"],1,"Se mide en un análisis cada 3 a 6 meses. Tu médico fija tu objetivo."],
+   ["¿Qué mide la HbA1c?",["El azúcar de este momento","La media de tu azúcar en los últimos 3 meses","El colesterol"],1,"Se mide cada 6 meses si está en tu objetivo, y cada 3 meses si aún no lo está. Tu médico fija tu objetivo."],
    ["Si te encuentras bien, ¿puedes dejar tu medicación?",["Sí, ya no hace falta","No, primero lo hablo con mi médico","Solo los fines de semana"],1,"No dejes la medicación ni cambies la dosis sin hablarlo con tu médico."],
    ["Si tomas insulina o algunas pastillas y notas sudor, temblor o mareo, ¿qué haces?",["Salgo a caminar","Espero a la siguiente comida","Tomo 15 g de azúcar y vuelvo a medir a los 15 minutos"],2,"Puede ser una bajada de azúcar. Por ejemplo, un vaso pequeño de zumo o 3 sobres de azúcar."]]},
  {t:"Cuidar pies, ojos, riñones y boca", q:"¿Qué revisiones necesito?", goal:"Mirar mis pies cada día y apuntar mis revisiones", goalDaily:true,
@@ -679,7 +679,7 @@ VIEWS.data=()=>{
   else{const l=h[h.length-1];
    body=`<div class="card"><div class="row" style="align-items:baseline;flex-wrap:wrap"><span class="big">${f1(l.v)} %</span><span class="sub">análisis del ${dTxt(l.d)}</span></div><p>${hbMsg(l.v,h.length>1?h[h.length-2].v:null)}</p></div>
    ${chart(h,S.target,'Tu objetivo: '+fT(S.target)+' %','%')}
-   <div class="card tint"><p>Próximo análisis: hacia ${mTxt(addMonths(l.d,3))}, o cuando te indique tu equipo.</p></div>
+   <div class="card tint"><p>Próximo análisis: hacia ${mTxt(addMonths(l.d,l.v<S.target?6:3))}, o cuando te indique tu equipo.</p><p class="small">La HbA1c se mide cada 6 meses si está en tu objetivo, y cada 3 meses si todavía no lo está.</p></div>
    ${entries(h,'a','%')}`;}
  }else if(tab==='r'){
   body=`<p class="sub">Apunta cuándo fue tu última revisión. Las fechas siguientes son orientativas: tu equipo puede indicarte otras.</p>`+CHECKS.map(([k,t,m])=>{const d=S.checks[k];const next=d?addMonths(d,m):null;const due=next&&next<=ymd();

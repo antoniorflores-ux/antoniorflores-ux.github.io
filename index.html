@@ -576,6 +576,7 @@ VIEWS.goals=()=>{const c=Math.min(current(),7);return `${backBtn('home')}<h1>Tu 
 
 VIEWS.welcome=()=>`
  <h1>Te damos la bienvenida</h1>
+ <p style="font-size:1.15rem;line-height:1.45">Has sido diagnosticado recientemente de diabetes mellitus o necesitas mejorar tu nivel de conocimiento sobre esta enfermedad.</p>
  <p class="sub" style="font-size:1.1rem">Durante 12 semanas aprenderás, paso a paso, a cuidar tu diabetes. Para empezar, apunta unos datos.</p>
  ${field('w-name','Tu nombre (si quieres)','','',S.name,'text')}
  ${field('w-h','Tu altura','cm','Solo se pide una vez.',S.height??'','numeric')}

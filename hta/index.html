@@ -47,9 +47,9 @@ button:disabled{opacity:.55;cursor:default}
 label{font-weight:700;font-size:1.05rem}
 .field{display:flex;flex-direction:column;gap:6px}
 .inp{display:flex;align-items:center;gap:10px}
-input[type=text],input[type=date],textarea{font:inherit;font-size:1.3rem;height:56px;width:100%;border:2px solid #9AA3AE;border-radius:12px;padding:0 14px;background:var(--card);color:var(--ink)}
+input[type=text],input[type=date],input[type=time],textarea{font:inherit;font-size:1.3rem;height:56px;width:100%;border:2px solid #9AA3AE;border-radius:12px;padding:0 14px;background:var(--card);color:var(--ink)}
 textarea{height:auto;min-height:56px;padding:10px 14px;font-size:1.05rem}
-input[type=date]{font-size:1.05rem}
+input[type=date],input[type=time]{min-width:0;font-size:1.05rem}
 .unit{font-size:1.15rem;width:2.4em}
 .err{color:light-dark(#B42318,#FF9C92);font-weight:700}
 .big{font-size:2.4rem;font-weight:700;line-height:1.1}
@@ -511,8 +511,16 @@ const daysBetween=(a,b)=>Math.round((toDate(b)-toDate(a))/864e5);
 const addMonths=(s,m)=>{const d=toDate(s);d.setMonth(d.getMonth()+m);return ymd(d)};
 const sortD=a=>a.slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
 const W=()=>sortD(S.weights);
-/* Tensión: cada medida es {id,d:fecha,m:'m' mañana|'n' noche,s:alta,di:baja,p:pulso|null} */
-const BP=()=>S.bp.slice().sort((a,b)=>{const x=a.d+(a.m==='n'?1:0)+a.id,y=b.d+(b.m==='n'?1:0)+b.id;return x<y?-1:x>y?1:0});
+/* Tensión: cada medida es {id,d:fecha,t:'HH:MM' hora (las antiguas no la tienen),m:'m' mañana|'n' noche,s:alta,di:baja,p:pulso|null} */
+const bpKey=x=>x.d+(x.t||(x.m==='n'?'20:00':'08:00'))+x.id;
+const BP=()=>S.bp.slice().sort((a,b)=>{const x=bpKey(a),y=bpKey(b);return x<y?-1:x>y?1:0});
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const momOf=t=>t&&+t.slice(0,2)>=14?'n':'m';
+const hTxt=t=>t?t.replace(/^0(\d)/,'$1'):'';
+/* Medias de un grupo de medidas (sin protocolo: todas cuentan igual) */
+function bpStats(r){if(!r.length)return null;const a=k=>Math.round(r.reduce((t,x)=>t+x[k],0)/r.length),pp=r.filter(x=>x.p);
+ return {n:r.length,s:a('s'),di:a('di'),p:pp.length?Math.round(pp.reduce((t,x)=>t+x.p,0)/pp.length):null,days:new Set(r.map(x=>x.d)).size,
+  sMax:Math.max(...r.map(x=>x.s)),sMin:Math.min(...r.map(x=>x.s)),dMax:Math.max(...r.map(x=>x.di)),dMin:Math.min(...r.map(x=>x.di))}}
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 /* Media de automedida (protocolo ESH): medidas de los últimos 7 días; si hay 4 días o más, no cuenta el primero. Hacen falta al menos 3 días. */
 function bpAvg(){
@@ -677,7 +685,9 @@ VIEWS.add=()=>{
    <button class="b-out" style="width:60px;height:60px;border-radius:30px;font-size:2rem;padding:0" aria-label="Sumar 100 gramos" data-act="step" data-arg="0.1">+</button></div>
    <span class="sub">kilos</span>
    <p class="small sub" style="text-align:center">Pésate una vez por semana, a la misma hora y en ayunas.</p></div>`
- :`<div class="seg" role="group" aria-label="Momento del día"><button aria-pressed="${V.mom!=='n'}" data-act="mom" data-arg="m">Mañana</button><button aria-pressed="${V.mom==='n'}" data-act="mom" data-arg="n">Noche</button></div>
+ :`<div class="grid2"><div class="field"><label for="a-d">Fecha</label><input type="date" id="a-d" value="${ymd()}" max="${ymd()}"></div><div class="field"><label for="a-t">Hora</label><input type="time" id="a-t" data-chg="bptime" value="${nowHM()}"></div></div>
+  <p class="small sub" style="margin-top:-6px">Se ponen solas. Cámbialas si apuntas una medida de antes.</p>
+  <div class="seg" role="group" aria-label="Momento del día"><button id="mom-m" aria-pressed="${V.mom!=='n'}" data-act="mom" data-arg="m">Mañana</button><button id="mom-n" aria-pressed="${V.mom==='n'}" data-act="mom" data-arg="n">Noche</button></div>
   ${[1,2].map(k=>`<div class="card"><b>${k===1?'Primera medida':'Segunda medida'}</b>${k===2?'<span class="small sub">1 o 2 minutos después de la primera.</span>':''}
    <div class="grid3">${bpIn('b'+k+'s','Alta','mmHg')}${bpIn('b'+k+'d','Baja','mmHg')}${bpIn('b'+k+'p','Pulso','lpm')}</div></div>`).join('')}
   <p class="small sub">El pulso es opcional. Si no sabes cuál es cada número, la alta es el de arriba (SYS) y la baja el de en medio (DIA).</p>
@@ -685,7 +695,7 @@ VIEWS.add=()=>{
  return `${backBtn('home')}<h1>¿Qué quieres apuntar?</h1>
  <div class="seg" role="group" aria-label="Tipo de dato"><button aria-pressed="${isW}" data-act="kind" data-arg="w">Mi peso</button><button aria-pressed="${!isW}" data-act="kind" data-arg="t">Mi tensión</button></div>
  ${body}
- <div class="field"><label for="a-d">Fecha</label><input type="date" id="a-d" value="${ymd()}" max="${ymd()}"></div>
+ ${isW?`<div class="field"><label for="a-d">Fecha</label><input type="date" id="a-d" value="${ymd()}" max="${ymd()}"></div>`:''}
  <p id="a-err" class="err" role="alert"></p>
  <button class="b-pri wide" data-act="saveVal">Guardar</button>`;
 };
@@ -709,6 +719,16 @@ function bpChart(){
  return `<div class="card chart"><b>Cómo ha ido (media de cada día)</b><svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="${esc(desc)}">${g}</svg>
  <p class="small"><span style="color:var(--priText);font-weight:700">● Alta</span> &nbsp; <span style="color:var(--acc);font-weight:700">● Baja</span> &nbsp; <span class="sub">- - líneas de 135 y 85</span></p></div>`;
 }
+const PERIODS=[['7','7 días',6],['14','14 días',13],['30','30 días',29],['all','Todo',null]];
+function bpMeans(){
+ const per=PERIODS.find(x=>x[0]===V.per)||PERIODS[0], r=per[2]==null?S.bp:S.bp.filter(x=>x.d>=daysAgo(per[2])&&x.d<=ymd());
+ const all=bpStats(r), mo=bpStats(r.filter(x=>x.m!=='n')), ni=bpStats(r.filter(x=>x.m==='n'));
+ const row=(lab,st)=>`<div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:6px"><span>${lab}<br><span class="small sub">${st?st.n+(st.n===1?' medida':' medidas')+' · '+st.days+(st.days===1?' día':' días'):'Sin medidas'}</span></span><span style="text-align:right"><b style="font-size:1.3rem">${st?bpTxt(st):'—'}</b>${st&&st.p?`<br><span class="small sub">pulso ${st.p}</span>`:''}</span></div>`;
+ return `<div class="card"><b>Mis medias</b>
+ <div class="chips" role="group" aria-label="Periodo">${PERIODS.map(x=>`<button class="chip" aria-pressed="${x===per}" data-act="per" data-arg="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <div class="list">${row('<b>Todas</b>',all)}${row('Mañana',mo)}${row('Noche',ni)}</div>
+ ${all?`<p class="small sub">Alta: de ${all.sMin} a ${all.sMax}. Baja: de ${all.dMin} a ${all.dMax}. Aquí cuentan todas las medidas del periodo; la media de arriba sigue el protocolo de 7 días para comentarla con tu equipo.</p>`:''}</div>`;
+}
 function bpIndicator(av){
  if(!av.ok)return `<div class="card tint"><b>Tu media de 7 días</b><p>Para ver tu media, mídete al menos 3 días (mejor 7): 2 medidas por la mañana y 2 por la noche. Llevas ${av.days} ${av.days===1?'día':'días'}.</p></div>`;
  return `<div class="card ${av.high?'warm':'tint'}"><b>Tu media de los últimos 7 días</b><div class="row" style="align-items:baseline;flex-wrap:wrap"><span class="big">${bpTxt(av)}</span><span class="sub">${av.n} medidas${av.drop?', sin contar el primer día':''}</span></div>
@@ -723,7 +743,7 @@ VIEWS.howto=()=>`${backBtn('data','Mis datos')}<h1>Cómo medirme bien la tensió
  <div class="card"><b>Antes de medir</b><ol class="ing" start="3"><li>En los 30 minutos antes: no fumes, no tomes café ni hagas ejercicio.</li><li>Si tienes ganas, orina antes.</li><li>Siéntate con la espalda apoyada, las piernas sin cruzar y los pies en el suelo.</li><li>Descansa 5 minutos en silencio, sin hablar ni mirar el móvil.</li></ol></div>
  <div class="card"><b>Al medir</b><ol class="ing" start="7"><li>Brazo desnudo, sin ropa apretada por encima, apoyado en la mesa a la altura del corazón.</li><li>Pon el manguito 2 o 3 dedos por encima del codo, ni flojo ni apretado: debe caber un dedo por debajo.</li><li>No hables ni te muevas mientras mide.</li><li>Haz 2 medidas, con 1 o 2 minutos entre ellas, y apunta las dos.</li><li>Usa siempre el mismo brazo: el que te indique tu enfermera (Carolina Saldaña).</li></ol></div>
  <div class="card"><b>Cuándo</b><ol class="ing" start="12"><li>Por la mañana, antes de desayunar y de tomar la medicación.</li><li>Por la noche, antes de cenar.</li><li>Durante 7 días seguidos antes de tu consulta, o al menos 3. Después, cuando te diga tu equipo: no hace falta medirse todos los días.</li></ol></div>
- <div class="card tint"><b>La media</b><p>La app calcula la media de tus medidas de los últimos 7 días. Si tienes 4 días o más, no cuenta el primero, porque suele salir más alto. Si la media es de 135/85 o más, coméntalo con tu enfermera o tu médico.</p></div>
+ <div class="card tint"><b>La media</b><p>La app calcula la media de tus medidas de los últimos 7 días. Si tienes 4 días o más, no cuenta el primero, porque suele salir más alto. Si la media es de 135/85 o más, coméntalo con tu enfermera o tu médic En «Mis medias» puedes ver también la media de 7, 14 o 30 días, separada por mañana y noche.</p></div>
  ${ALARM}
  <button class="b-acc wide" data-act="add" data-arg="t">${ic('plus',24,2.5)}Apuntar mi tensión</button>`;
 function chart(pts,goal,goalLbl,unit){
@@ -764,7 +784,7 @@ VIEWS.data=()=>{
   const b=BP();
   body=`${bpIndicator(bpAvg())}
    <button class="item" data-act="go" data-arg="howto"><div class="dot" style="background:var(--tint);color:var(--priText)">${ic('book',24,2)}</div><div><b>Cómo medirme bien</b><span class="small sub">Los pasos para una automedida fiable</span></div></button>
-   ${b.length?bpChart()+`<div class="card"><b>Lo que has apuntado</b><div class="list">${bpGroups(b).slice(0,28).map(g=>`<div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:6px"><span><b>${dTxt(g.d)}</b> · ${g.m==='n'?'noche':'mañana'}<br><span>${g.r.map(p=>bpTxt(p)+(p.p?` <span class="small sub">(${p.p})</span>`:'')).join(' · ')}</span></span><button class="b-ghost" aria-label="Borrar las medidas del ${dTxt(g.d,1)} por la ${g.m==='n'?'noche':'mañana'}" data-act="askDel" data-arg="tg|${g.d}|${g.m}">${ic('trash',22,2)}</button></div>`).join('')}</div><p class="small sub">Entre paréntesis, el pulso.</p></div>`:`<div class="card"><p>Aún no has apuntado tu tensión.</p></div>`}
+   ${b.length?bpMeans()+bpChart()+`<div class="card"><b>Lo que has apuntado</b><div class="list">${bpGroups(b).slice(0,28).map(g=>`<div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:6px"><span><b>${dTxt(g.d)}</b> · ${g.m==='n'?'noche':'mañana'}<br><span>${g.r.map(p=>(p.t?`<span class="small sub">${hTxt(p.t)}</span> `:'')+bpTxt(p)+(p.p?` <span class="small sub">(${p.p})</span>`:'')).join(' · ')}</span></span><button class="b-ghost" aria-label="Borrar las medidas del ${dTxt(g.d,1)} por la ${g.m==='n'?'noche':'mañana'}" data-act="askDel" data-arg="tg|${g.d}|${g.m}">${ic('trash',22,2)}</button></div>`).join('')}</div><p class="small sub">Entre paréntesis, el pulso.</p></div>`:`<div class="card"><p>Aún no has apuntado tu tensión.</p></div>`}
    ${ALARM}`;
  }else if(tab==='r'){
   body=`<p class="sub">Apunta cuándo fue tu última revisión. Las fechas siguientes son orientativas: tu equipo puede indicarte otras.</p>`+CHECKS.map(([k,t,m])=>{const d=S.checks[k];const next=d?addMonths(d,m):null;const due=next&&next<=ymd();
@@ -910,13 +930,14 @@ const ACT={
  setGame(a){GM().on=a==='1';if(GM().on&&!GM().seen)GM().seen=[];save();render();toast(GM().on?'Medallas y retos visibles':'Medallas y retos ocultos')},
  fs(){S.fs=S.fs>=1.3?1:S.fs>=1.15?1.3:1.15;save();applyFs();render()},
  setFs(a){S.fs=+a;save();applyFs();render()},
- add(a){V={view:'add',kind:a==='t'?'t':'w',mom:new Date().getHours()<14?'m':'n'};render(true)},
- mom(a){V.mom=a;render()},
- kind(a){V.kind=a;if(!V.mom)V.mom=new Date().getHours()<14?'m':'n';render()},
+ add(a){V={view:'add',kind:a==='t'?'t':'w',mom:momOf(nowHM())};render(true)},
+ mom(a){V.mom=a;['m','n'].forEach(k=>{const b=$('mom-'+k);if(b)b.setAttribute('aria-pressed',String(k===a))})},
+ per(a){V.per=a;render()},
+ kind(a){V.kind=a;if(!V.mom)V.mom=momOf(nowHM());render()},
  step(a){const i=$('a-v'),v=num(i.value)??(W().slice(-1)[0]?.v||70);i.value=f1(Math.round((v+ +a)*10)/10)},
  saveVal(){const isW=V.kind!=='t',d=$('a-d').value||ymd(),e=$('a-err');
   if(d>ymd())return e.textContent='La fecha no puede ser futura.';
-  if(!isW)return ACT.saveBp(d,e);
+  if(!isW)return ACT.saveBp(d,e,$('a-t').value);
   const v=num($('a-v').value);
   if(!chk(v,'w'))return e.textContent='Revisa el peso: escríbelo en kilos, por ejemplo 82,5.';
   const arr=S.weights,ex=arr.find(x=>x.d===d);if(ex)ex.v=v;else arr.push({id:uid(),d,v});save();
@@ -924,7 +945,9 @@ const ACT={
   const msg=(first-last>=0.05?`Llevas ${f1(first-last)} kg menos desde que empezaste.`:last-first>=0.05?'Has subido un poco. Sin agobios: cada semana es una nueva oportunidad.':'Sigues igual que al empezar. Cada paso cuenta.')+
    (b?` Tu IMC es ${f1(b)}: ${bmiWord(b).toLowerCase()}.`:'')+(last<=meta?` ¡Has llegado a tu meta del ${pct} %!`:` Te quedan ${f1(last-meta)} kg para tu meta (${pct} %).`);
   V={view:'data',tab:'w'};render(true);modal('Guardado',esc(msg),'Vale','closeModal');},
- saveBp(d,e){const rd=[];
+ saveBp(d,e,t){const rd=[];
+  if(!/^\d{1,2}:\d{2}$/.test(t||''))return e.textContent='Escribe la hora de la medida, por ejemplo 8:30.';
+  t=t.padStart(5,'0');if(d===ymd()&&t>nowHM())return e.textContent='La hora no puede ser posterior a ahora.';
   for(const k of [1,2]){const sT=$('b'+k+'s').value.trim(),dT=$('b'+k+'d').value.trim(),pT=$('b'+k+'p').value.trim();
    if(!sT&&!dT&&!pT)continue;
    const s=num(sT),di=num(dT),p=pT?num(pT):null, cual=k===1?'primera':'segunda';
@@ -932,7 +955,7 @@ const ACT={
    if(!chk(di,'di'))return e.textContent=`Revisa la baja de la ${cual} medida: suele ser un número entre 50 y 120, por ejemplo 84.`;
    if(di>=s)return e.textContent=`En la ${cual} medida, la alta tiene que ser mayor que la baja.`;
    if(pT&&!chk(p,'p'))return e.textContent=`Revisa el pulso de la ${cual} medida, o déjalo en blanco.`;
-   rd.push({id:uid()+k,d,m:V.mom==='n'?'n':'m',s:Math.round(s),di:Math.round(di),p:p==null?null:Math.round(p)});}
+   rd.push({id:uid()+k,d,t,m:V.mom==='n'?'n':'m',s:Math.round(s),di:Math.round(di),p:p==null?null:Math.round(p)});}
   if(!rd.length)return e.textContent='Escribe al menos la alta y la baja de la primera medida.';
   S.bp.push(...rd);save();
   const av=bpAvg();
@@ -967,7 +990,7 @@ const ACT={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
  if(b.dataset.act==='closeModal'&&e.target.closest('[data-stop]')&&!e.target.closest('button'))return;
  e.preventDefault();const f=ACT[b.dataset.act];if(f)f(b.dataset.arg??'',b)});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.chg==='birth'){const y=parseInt(t.value,10),now=new Date().getFullYear();if(y>=now-110&&y<=now-18){S.birth=y;save();render()}else{toast('Escribe un año de nacimiento válido, por ejemplo 1962')}return}if(t.dataset.chg==='check'){if(t.value&&t.value<=ymd())S.checks[t.dataset.arg]=t.value;else delete S.checks[t.dataset.arg];save();render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.chg==='bptime'){if(t.value)ACT.mom(momOf(t.value));return}if(t.dataset.chg==='birth'){const y=parseInt(t.value,10),now=new Date().getFullYear();if(y>=now-110&&y<=now-18){S.birth=y;save();render()}else{toast('Escribe un año de nacimiento válido, por ejemplo 1962')}return}if(t.dataset.chg==='check'){if(t.value&&t.value<=ymd())S.checks[t.dataset.arg]=t.value;else delete S.checks[t.dataset.arg];save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').innerHTML)$('modal').innerHTML=''});
 
 const NAV=[['home','Inicio','home'],['learn','Aprender','book'],['data','Mis datos','chart'],['food','Comer bien','plate']];
